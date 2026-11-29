@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-11-29T00:15:23.936984+00:00",
+  "last_updated": "2026-11-29T08:24:11.422566+00:00",
   "keywords": [
     "প্রযুক্তি",
     "সফটওয়্যার",
@@ -17,6 +17,15 @@
     "চ্যাটজিপিটি"
   ],
   "items": [
+    {
+      "source": "প্রথম আলো",
+      "title": "এআইয়ের কারণে এনক্রিপশন প্রযুক্তির নিরপত্তা কি অকার্যকর হয়ে যাচ্ছে",
+      "link": "https://www.prothomalo.com/technology/cyberworld/2z76dm9m9e",
+      "published": "2026-11-29T02:00:00+00:00",
+      "matched_by": "বিভাগ",
+      "matched_keywords": [],
+      "also_from": []
+    },
     {
       "source": "প্রথম আলো",
       "title": "শেয়ার করা এআই-চ্যাট ও মেমোরি, আপনার কথোপকথন কতটা নিরাপদ",
@@ -193,15 +202,6 @@
       "title": "সৌরজগতের অন্য গ্রহের সঙ্গে পৃথিবীর সংঘর্ষের সম্ভাবনা কতটা",
       "link": "https://www.prothomalo.com/technology/science/6trcjk2wa1",
       "published": "2026-11-16T05:00:00+00:00",
-      "matched_by": "বিভাগ",
-      "matched_keywords": [],
-      "also_from": []
-    },
-    {
-      "source": "প্রথম আলো",
-      "title": "জুম সফটওয়্যারের নিরাপত্তা নিয়ে শঙ্কা, দূর থেকেই নেওয়া যায় কম্পিউটারের নিয়ন্ত্রণ",
-      "link": "https://www.prothomalo.com/technology/cyberworld/50a11rrkel",
-      "published": "2026-11-15T05:00:00+00:00",
       "matched_by": "বিভাগ",
       "matched_keywords": [],
       "also_from": []

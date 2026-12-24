@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-24T07:09:01.733729+00:00",
+  "last_updated": "2026-12-24T15:30:21.118458+00:00",
   "keywords": [
     "প্রযুক্তি",
     "সফটওয়্যার",
@@ -17,6 +17,15 @@
     "চ্যাটজিপিটি"
   ],
   "items": [
+    {
+      "source": "প্রথম আলো",
+      "title": "এআই সঠিকভাবে ব্যবহারের কৌশল নিয়ে বই",
+      "link": "https://www.prothomalo.com/technology/artificial-intelligence/q0ejjlrxgj",
+      "published": "2026-12-24T13:00:01+00:00",
+      "matched_by": "বিভাগ",
+      "matched_keywords": [],
+      "also_from": []
+    },
     {
       "source": "প্রথম আলো",
       "title": "এআই এজেন্টগুলোর মধ্যে যোগাযােগের সুযোগ দিতে মিউজ নেটওয়ার্ক চালু করল মেটা",

@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>খবরের খাতা — কীওয়ার্ড মনিটর</title>
 
 <!-- PWA: ম্যানিফেস্ট ও থিম -->
@@ -180,7 +180,12 @@
   .pwa-dialog-close{border:1px solid var(--rule);background:transparent;color:var(--ink)}
   .pwa-dialog-confirm{border:1px solid var(--red);background:var(--red);color:#fff}
   @supports(padding:env(safe-area-inset-top)){
-    body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+    body{
+      padding-top:env(safe-area-inset-top);
+      padding-bottom:env(safe-area-inset-bottom);
+      padding-left:env(safe-area-inset-left);
+      padding-right:env(safe-area-inset-right);
+    }
   }
 
 </style>
@@ -308,7 +313,7 @@ function loadNews(){
       main.innerHTML = html;
     })
     .catch(err => {
-      document.getElementById('main').innerHTML = '<div id="empty">news.json লোড করা যায়নি। ' + err + '</div>';
+      document.getElementById('main').innerHTML = '<div id="empty">ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না। সংযোগ চালু করে আবার চেষ্টা করুন।</div>';
     });
 }
 
@@ -351,10 +356,11 @@ document.addEventListener('visibilitychange', () => {
     window.matchMedia('(display-mode: standalone)').matches ||
     window.navigator.standalone === true;
 
-  const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
   function refreshButton() {
-    const mobile = /android|iphone|ipad|ipod/i.test(navigator.userAgent);
+    const mobile = /android|iphone|ipad|ipod/i.test(navigator.userAgent) || isIOS();
     installButton.hidden = isStandalone() || (!deferredPrompt && !mobile);
   }
 

@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
 """
 বাংলাদেশের পত্রিকার RSS ফিড থেকে প্রযুক্তি-সংক্রান্ত খবর খুঁজে বের করে
-public/news.json ফাইলে জমা রাখে। GitHub Actions থেকে প্রতিদিন চলার জন্য বানানো।
+public/news.json ফাইলে জমা রাখে।
 
-কীভাবে "প্রযুক্তি খবর" চেনা হয় (হাইব্রিড পদ্ধতি):
-  ১) খবরের লিংকে config.json-এর tech_path_hints-এর কোনো অংশ থাকলে ->
-     সরাসরি "বিভাগ" হিসেবে ধরে নেওয়া হয়, কীওয়ার্ড লাগে না
-  ২) তা না মিললে -> টাইটেল/বিবরণে কীওয়ার্ড খোঁজা হয়
+প্রযুক্তি খবর চেনার নিয়ম:
+  ১) খবরের URL-এ config.json-এর tech_path_hints-এর কোনো অংশ থাকলে বিভাগ হিসেবে গ্রহণ
+  ২) তা না মিললে শিরোনাম/বিবরণে বাংলা বা ইংরেজি কীওয়ার্ড খোঁজা
 """
+import calendar
 import difflib
 import json
+import re
 import sys
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 from email.utils import parsedate_to_datetime
+from pathlib import Path
 
 import feedparser
 
@@ -27,56 +28,73 @@ def load_config():
         try:
             config = json.load(f)
         except json.JSONDecodeError as e:
-            # config.json এডিট করার সময় প্রায়ই কমা/ব্র্যাকেট ভুল হয়ে যায় -> এখানেই
-            # স্পষ্ট বাংলা বার্তা দিয়ে থামানো হচ্ছে, যাতে GitHub Actions log দেখেই
-            # সমস্যাটা বোঝা যায়, পাইথনের জটিল ট্রেসব্যাক ঘাঁটতে না হয়।
             print(f"[এরর] config.json ফাইলটি সঠিক JSON ফরম্যাটে নেই: {e}", file=sys.stderr)
-            print("[এরর] সম্ভবত কোথাও কমা (,) বাদ পড়েছে বা বেশি বসে গেছে। ফাইলটি একটা JSON validator (যেমন jsonlint.com) দিয়ে চেক করুন।", file=sys.stderr)
+            print("[এরর] সম্ভবত কোথাও কমা (,) বাদ পড়েছে বা বেশি বসে গেছে। JSON validator দিয়ে ফাইলটি পরীক্ষা করুন।", file=sys.stderr)
             sys.exit(1)
 
     required_keys = ["feeds", "keywords"]
-    missing = [k for k in required_keys if k not in config]
+    missing = [key for key in required_keys if key not in config]
     if missing:
-        print(f"[এরর] config.json-এ এই প্রয়োজনীয় অংশগুলো নেই: {', '.join(missing)}", file=sys.stderr)
+        print(f"[এরর] config.json-এ প্রয়োজনীয় অংশ নেই: {', '.join(missing)}", file=sys.stderr)
         sys.exit(1)
-
     return config
 
 
 def load_existing_news():
-    """
-    public/news.json থেকে পুরনো খবরের লিস্ট বের করে। ফাইলটা {"items": [...]}
-    আকারের object হিসেবে সেভ করা হয় (শুধু লিস্ট না) — তাই এখানে "items" key
-    থেকে লিস্টটা বের করে আনা হচ্ছে। ফাইল না থাকলে বা গঠন অপ্রত্যাশিত হলে খালি লিস্ট।
-    """
     if NEWS_PATH.exists():
         with open(NEWS_PATH, encoding="utf-8") as f:
             data = json.load(f)
         if isinstance(data, dict):
-            return data.get("items", [])
+            items = data.get("items", [])
+            return items if isinstance(items, list) else []
         if isinstance(data, list):
             return data
     return []
 
 
 def parse_date(entry):
-    """entry থেকে published/updated সময় বের করার চেষ্টা করে, না পেলে এখনকার সময় দেয়।"""
+    """Feedparser-এর parsed date, ISO date এবং RFC 2822 date—তিনটিই সমর্থন করে।"""
+    for parsed_field in ("published_parsed", "updated_parsed"):
+        parsed_value = entry.get(parsed_field)
+        if parsed_value:
+            try:
+                return datetime.fromtimestamp(calendar.timegm(parsed_value), tz=timezone.utc)
+            except (TypeError, ValueError, OverflowError):
+                pass
+
     for field in ("published", "updated"):
         raw = entry.get(field)
-        if raw:
+        if not raw:
+            continue
+        try:
+            iso_value = raw.strip().replace("Z", "+00:00")
+            dt = datetime.fromisoformat(iso_value)
+        except (AttributeError, TypeError, ValueError):
             try:
                 dt = parsedate_to_datetime(raw)
-                if dt.tzinfo is None:
-                    dt = dt.replace(tzinfo=timezone.utc)
-                return dt.astimezone(timezone.utc)
-            except Exception:
-                pass
+            except (TypeError, ValueError, OverflowError):
+                continue
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc)
+
     return datetime.now(timezone.utc)
 
 
 def matched_keywords(text, keywords):
     text_l = text.lower()
-    return [kw for kw in keywords if kw.lower() in text_l]
+    hits = []
+    for keyword in keywords:
+        keyword_l = keyword.lower()
+        # ছোট ইংরেজি acronym (যেমন AI) শব্দের অংশ হিসেবে মেলানো যাবে না।
+        if keyword.isascii() and keyword.isalnum() and len(keyword) <= 3:
+            pattern = rf"(?<![a-z0-9]){re.escape(keyword_l)}(?![a-z0-9])"
+            matched = re.search(pattern, text_l) is not None
+        else:
+            matched = keyword_l in text_l
+        if matched:
+            hits.append(keyword)
+    return hits
 
 
 def is_tech_by_path(link, path_hints):
@@ -85,19 +103,11 @@ def is_tech_by_path(link, path_hints):
 
 
 def classify_entry(entry, path_hints, keywords, only_path_contains=None):
-    """
-    একটা এন্ট্রি প্রযুক্তি-সংক্রান্ত কিনা যাচাই করে।
-    রিটার্ন করে: (matched: bool, matched_by: "বিভাগ"|"কীওয়ার্ড"|None, matched_keywords: list)
-
-    only_path_contains দেওয়া থাকলে (নির্দিষ্ট কিছু ফিডের জন্য, যেমন প্রথম আলোর
-    বাছাই করা ৫টা সেকশন): শুধু ওই path-গুলোর সাথে লিংক মিললেই খবরটা রাখা হবে।
-    কীওয়ার্ড মেলা বা সাধারণ tech_path_hints এখানে ধর্তব্য না -- এই ফিড থেকে
-    শুধু ওই নির্দিষ্ট সেকশনগুলোর বাইরে আর কিছুই আসবে না।
-    """
     title = entry.get("title", "").strip()
     summary = entry.get("summary", "") or entry.get("description", "")
     link = entry.get("link", "")
 
+    # নির্দিষ্ট ফিডে allowlist থাকলে অন্য কোনো নিয়ম দিয়ে সেটি পাশ কাটানো যাবে না।
     if only_path_contains:
         if is_tech_by_path(link, only_path_contains):
             return True, "বিভাগ", []
@@ -109,27 +119,32 @@ def classify_entry(entry, path_hints, keywords, only_path_contains=None):
     hits = matched_keywords(f"{title} {summary}", keywords)
     if hits:
         return True, "কীওয়ার্ড", hits
-
     return False, None, []
 
 
 def fetch_feed_items(feed_conf, path_hints, keywords):
     items = []
-    only_path_contains = feed_conf.get("only_path_contains")
     parsed = feedparser.parse(feed_conf["url"])
     if parsed.bozo and not parsed.entries:
         print(f"  [সতর্কতা] ফিড পড়া যায়নি: {feed_conf['name']} ({parsed.bozo_exception})", file=sys.stderr)
         return items
+    if parsed.bozo:
+        print(f"  [সতর্কতা] ফিডে parse সমস্যা আছে, তবে পাওয়া {len(parsed.entries)}টি entry পরীক্ষা করা হচ্ছে: {feed_conf['name']}", file=sys.stderr)
 
     for entry in parsed.entries:
-        matched, matched_by, hits = classify_entry(entry, path_hints, keywords, only_path_contains)
+        matched, matched_by, hits = classify_entry(
+            entry, path_hints, keywords, feed_conf.get("only_path_contains")
+        )
         if not matched:
             continue
-
+        link = entry.get("link", "").strip()
+        title = entry.get("title", "").strip()
+        if not link or not title:
+            continue
         items.append({
             "source": feed_conf["name"],
-            "title": entry.get("title", "").strip(),
-            "link": entry.get("link", ""),
+            "title": title,
+            "link": link,
             "published": parse_date(entry).isoformat(),
             "matched_by": matched_by,
             "matched_keywords": hits,
@@ -138,17 +153,6 @@ def fetch_feed_items(feed_conf, path_hints, keywords):
 
 
 def prune_stale_only_path_items(existing, feeds):
-    """
-    কোনো ফিডে only_path_contains যোগ/পরিবর্তন করা হলে, config বদলানোর আগে
-    সংরক্ষিত হওয়া সেই ফিডের পুরনো আইটেমগুলো (যেগুলো তখনকার কীওয়ার্ড/সাধারণ
-    path_hints নিয়মে ঢুকেছিল) news.json-এ retain_days পার না হওয়া পর্যন্ত
-    থেকে যায়, যদিও এখনকার নিয়মে সেগুলো আর গ্রহণযোগ্য না। এই ফাংশন সেই
-    পুরনো আইটেমগুলো এখনকার only_path_contains নিয়ম দিয়ে যাচাই করে বাদ দেয়।
-
-    শুধুমাত্র যে ফিডগুলোর কনফিগে বর্তমানে only_path_contains আছে, সেই
-    ফিডগুলোর আইটেমই এই যাচাইয়ের আওতায় পড়ে -- অন্য ফিডের পুরনো ডেটা
-    অপরিবর্তিত থাকে।
-    """
     only_path_by_source = {
         feed_conf["name"]: feed_conf["only_path_contains"]
         for feed_conf in feeds
@@ -163,8 +167,8 @@ def prune_stale_only_path_items(existing, feeds):
         only_paths = only_path_by_source.get(item.get("source"))
         if only_paths is not None and not is_tech_by_path(item.get("link", ""), only_paths):
             removed_count += 1
-            continue
-        kept.append(item)
+        else:
+            kept.append(item)
     return kept, removed_count
 
 
@@ -184,20 +188,21 @@ def main():
         print(f"only_path_contains নিয়মে আর না মেলায় পুরনো {pruned_count}টি খবর বাদ দেওয়া হলো।")
 
     existing_links = {item["link"] for item in existing}
-
-    # গত ৩ দিনের মধ্যে প্রকাশিত আইটেমগুলোর সাথেই শুধু মিল খোঁজা হবে (পারফরম্যান্সের জন্য)
     dedup_cutoff = datetime.now(timezone.utc) - timedelta(days=3)
+
     def recent_for_dedup(item):
         try:
-            return datetime.fromisoformat(item["published"]) >= dedup_cutoff
-        except Exception:
+            published = datetime.fromisoformat(item["published"])
+            if published.tzinfo is None:
+                published = published.replace(tzinfo=timezone.utc)
+            return published >= dedup_cutoff
+        except (KeyError, TypeError, ValueError):
             return False
 
     accepted_new = []
     dedup_pool = [item for item in existing if recent_for_dedup(item)]
 
     def find_similar(title, pool):
-        """একই খবর অন্য পত্রিকায় ভিন্নভাবে লেখা হলেও (৬০%+ শব্দ মিল) শনাক্ত করে।"""
         for candidate in pool:
             ratio = difflib.SequenceMatcher(None, title, candidate["title"]).ratio()
             if ratio >= 0.6:
@@ -206,15 +211,14 @@ def main():
 
     for feed_conf in config["feeds"]:
         print(f"ফিড দেখা হচ্ছে: {feed_conf['name']}")
-        found = fetch_feed_items(feed_conf, path_hints, keywords)
-        for item in found:
+        for item in fetch_feed_items(feed_conf, path_hints, keywords):
             if item["link"] in existing_links:
                 continue
             twin = find_similar(item["title"], dedup_pool)
             if twin is not None:
-                # একই খবর অন্য পত্রিকা থেকে আগেই এসেছে -> নতুন এন্ট্রি না বানিয়ে সোর্স যোগ করা
-                if item["source"] not in twin["also_from"] and item["source"] != twin["source"]:
-                    twin["also_from"].append(item["source"])
+                also_from = twin.setdefault("also_from", [])
+                if item["source"] not in also_from and item["source"] != twin["source"]:
+                    also_from.append(item["source"])
                 existing_links.add(item["link"])
                 continue
             item["also_from"] = []
@@ -223,18 +227,20 @@ def main():
             existing_links.add(item["link"])
 
     print(f"নতুন প্রযুক্তি-সংক্রান্ত খবর পাওয়া গেছে: {len(accepted_new)}টি")
-
     combined = existing + accepted_new
-
     cutoff = datetime.now(timezone.utc) - timedelta(days=retain_days)
+
     def is_recent(item):
         try:
-            return datetime.fromisoformat(item["published"]) >= cutoff
-        except Exception:
+            published = datetime.fromisoformat(item["published"])
+            if published.tzinfo is None:
+                published = published.replace(tzinfo=timezone.utc)
+            return published >= cutoff
+        except (KeyError, TypeError, ValueError):
             return True
-    combined = [item for item in combined if is_recent(item)]
 
-    combined.sort(key=lambda x: x["published"], reverse=True)
+    combined = [item for item in combined if is_recent(item)]
+    combined.sort(key=lambda item: item["published"], reverse=True)
     combined = combined[:max_items]
 
     NEWS_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -244,7 +250,6 @@ def main():
             "keywords": keywords,
             "items": combined,
         }, f, ensure_ascii=False, indent=2)
-
     print(f"মোট {len(combined)}টি খবর public/news.json-এ সংরক্ষিত হলো।")
 
 

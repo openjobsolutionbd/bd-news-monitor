@@ -1,0 +1,25 @@
+name: News Parser Tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "fix/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: রিপো চেকআউট
+        uses: actions/checkout@v4
+      - name: পাইথন সেটআপ
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: ডিপেন্ডেন্সি ইনস্টল
+        run: pip install -r requirements.txt
+      - name: ইউনিট টেস্ট
+        run: python -m unittest discover -s tests -v

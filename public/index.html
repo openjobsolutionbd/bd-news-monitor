@@ -161,6 +161,28 @@
     color:var(--ink-muted);
     padding-bottom:2rem;
   }
+
+  .pwa-install-btn{
+    display:block; margin:1rem auto 0; min-height:44px; padding:.65rem 1.2rem;
+    border:1px solid var(--red); border-radius:6px; background:var(--red);
+    color:#fff; font:inherit; font-size:.9rem; cursor:pointer;
+  }
+  .pwa-install-btn[hidden]{display:none}
+  .pwa-install-dialog{
+    width:min(92vw,420px); margin:auto; padding:1.4rem; border:1px solid var(--rule);
+    border-radius:10px; background:var(--card); color:var(--ink); font:inherit;
+  }
+  .pwa-install-dialog::backdrop{background:rgba(20,16,12,.58)}
+  .pwa-install-dialog h2{font-size:1.2rem;margin:0 2rem .7rem 0}
+  .pwa-install-dialog p{font-size:.9rem;line-height:1.65;color:var(--ink-muted);margin:.5rem 0 1rem}
+  .pwa-dialog-actions{display:flex;justify-content:flex-end;gap:.6rem;flex-wrap:wrap}
+  .pwa-dialog-actions button{font:inherit;min-height:42px;padding:.5rem 1rem;border-radius:6px;cursor:pointer}
+  .pwa-dialog-close{border:1px solid var(--rule);background:transparent;color:var(--ink)}
+  .pwa-dialog-confirm{border:1px solid var(--red);background:var(--red);color:#fff}
+  @supports(padding:env(safe-area-inset-top)){
+    body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+  }
+
 </style>
 </head>
 <body>
@@ -168,6 +190,7 @@
 <header>
   <h1>খবরের খাতা</h1>
   <div class="sub">নির্বাচিত পত্রিকা থেকে বেছে আনা প্রযুক্তির খবর</div>
+  <button id="pwa-install-btn" class="pwa-install-btn" type="button" hidden>📲 অ্যাপ ইনস্টল করুন</button>
 </header>
 
 <div id="meta"></div>
@@ -176,6 +199,14 @@
   <div id="loading">খবর লোড হচ্ছে…</div>
 </main>
 
+<dialog id="pwa-install-dialog" class="pwa-install-dialog" aria-labelledby="pwa-dialog-title">
+  <h2 id="pwa-dialog-title">খবরের খাতা ইনস্টল করুন</h2>
+  <p id="pwa-install-note">অ্যাপটি হোম স্ক্রিনে যোগ করতে ব্রাউজারের নির্দেশনা অনুসরণ করুন।</p>
+  <div class="pwa-dialog-actions">
+    <button id="pwa-dialog-close" class="pwa-dialog-close" type="button">বন্ধ করুন</button>
+    <button id="pwa-dialog-confirm" class="pwa-dialog-confirm" type="button">ঠিক আছে</button>
+  </div>
+</dialog>
 <footer>স্বয়ংক্রিয়ভাবে হালনাগাদ হয় · GitHub Actions + Cloudflare Pages</footer>
 
 <script>
@@ -304,6 +335,70 @@ document.addEventListener('visibilitychange', () => {
       });
     });
   }
+</script>
+
+
+<script>
+(() => {
+  const installButton = document.getElementById('pwa-install-btn');
+  const installDialog = document.getElementById('pwa-install-dialog');
+  const installNote = document.getElementById('pwa-install-note');
+  const confirmButton = document.getElementById('pwa-dialog-confirm');
+  const closeButton = document.getElementById('pwa-dialog-close');
+  let deferredPrompt = null;
+
+  const isStandalone = () =>
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+
+  const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+  function refreshButton() {
+    const mobile = /android|iphone|ipad|ipod/i.test(navigator.userAgent);
+    installButton.hidden = isStandalone() || (!deferredPrompt && !mobile);
+  }
+
+  function showInstructions() {
+    if (isIOS()) {
+      const inApp = /FBAN|FBAV|Instagram|Messenger|TikTok/i.test(navigator.userAgent);
+      installNote.textContent = inApp
+        ? 'এই অ্যাপের ভেতরের ব্রাউজার থেকে সরাসরি ইনস্টল করা যায় না। মেনু থেকে “Open in Safari” বেছে নিন; তারপর Safari-র Share বাটনে চাপ দিয়ে “Add to Home Screen” নির্বাচন করুন।'
+        : 'Safari-তে Share বাটনে চাপুন, তারপর “Add to Home Screen” নির্বাচন করুন।';
+    } else {
+      installNote.textContent = 'ব্রাউজারের মেনু খুলে “Install app” বা “Add to Home screen” নির্বাচন করুন। ব্রাউজারভেদে অপশনের নাম আলাদা হতে পারে।';
+    }
+    confirmButton.hidden = true;
+    if (!installDialog.open) installDialog.showModal();
+  }
+
+  installButton.addEventListener('click', async () => {
+    if (!deferredPrompt) { showInstructions(); return; }
+    const promptEvent = deferredPrompt;
+    deferredPrompt = null;
+    try {
+      await promptEvent.prompt();
+      await promptEvent.userChoice;
+    } catch (error) {
+      console.warn('PWA install prompt failed:', error);
+    }
+    refreshButton();
+  });
+
+  closeButton.addEventListener('click', () => installDialog.close());
+  confirmButton.addEventListener('click', () => installDialog.close());
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    deferredPrompt = event;
+    refreshButton();
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
+    installButton.hidden = true;
+    if (installDialog.open) installDialog.close();
+  });
+  window.addEventListener('pageshow', refreshButton);
+  refreshButton();
+})();
 </script>
 
 </body>

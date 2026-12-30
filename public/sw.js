@@ -69,12 +69,6 @@ self.addEventListener('fetch', event => {
   }
 
   event.respondWith(
-    caches.match(request).then(cached => cached || fetch(request).then(response => {
-      if (response && response.ok) {
-        const copy = response.clone();
-        event.waitUntil(caches.open(CACHE_VERSION).then(cache => cache.put(request, copy)));
-      }
-      return response;
-    }))
+    caches.match(request).then(cached => cached || fetch(request))
   );
 });

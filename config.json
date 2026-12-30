@@ -17,16 +17,17 @@
       "url": "https://www.thedailystar.net/frontpage/rss.xml"
     }
   ],
-  "_comment_tech_path_hints": "খবরের লিংকে (URL) এই অংশগুলোর কোনোটা থাকলে সেটা সরাসরি 'প্রযুক্তি বিভাগ' হিসেবে ধরে নেওয়া হবে, কীওয়ার্ড মেলানো লাগবে না।",
+  "_comment_tech_path_hints": "খবরের লিংকে (URL) এই অংশগুলোর কোনোটা থাকলে সেটি সরাসরি প্রযুক্তি বিভাগ হিসেবে ধরা হবে; কীওয়ার্ড লাগবে না।",
   "tech_path_hints": [
     "/technology",
     "/tech/",
+    "/tech-startup",
     "/science-tech",
     "/science-and-technology",
     "/it/",
     "/gadget"
   ],
-  "_comment_keywords": "উপরের path না মিললে, টাইটেল/বিবরণে এই শব্দগুলোর যেকোনোটা থাকলে সেটাও প্রযুক্তি খবর হিসেবে যোগ হবে। ইচ্ছেমতো শব্দ যোগ/বাদ দিতে পারবেন।",
+  "_comment_keywords": "URL-এর বিভাগ মেলেনি এমন খবরের টাইটেল/বিবরণে নিচের বাংলা বা ইংরেজি শব্দ থাকলে খবরটি যোগ হবে।",
   "keywords": [
     "প্রযুক্তি",
     "সফটওয়্যার",
@@ -41,7 +42,20 @@
     "গুগল",
     "মেটা",
     "ফেসবুক",
-    "চ্যাটজিপিটি"
+    "চ্যাটজিপিটি",
+    "AI",
+    "artificial intelligence",
+    "machine learning",
+    "software",
+    "cybersecurity",
+    "cyber security",
+    "smartphone",
+    "technology",
+    "robotics",
+    "startup",
+    "tech startup",
+    "cloud computing",
+    "data breach"
   ],
   "max_items_per_run": 300,
   "retain_days": 14

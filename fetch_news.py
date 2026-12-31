@@ -238,6 +238,14 @@ def fetch_feed_items(feed_conf, path_hints, keywords):
     return items
 
 
+def bd_date(iso):
+    """প্রকাশের সময় থেকে বাংলাদেশের তারিখ।"""
+    try:
+        return datetime.fromisoformat(iso).astimezone(BD).date().isoformat()
+    except (TypeError, ValueError):
+        return ""
+
+
 def prune_stale_only_path_items(existing, feeds):
     only_path_by_source = {
         feed_conf["name"]: feed_conf["only_path_contains"]
@@ -306,16 +314,25 @@ def main():
         today = datetime.now(BD).date().isoformat()
         room = feed_conf.get("per_day", 3) - sum(
             1 for x in existing + dropped if x.get("source") == feed_conf["name"] and x.get("added") == today)
+        # আজ প্রকাশিত খবরের সীমা আলাদা: রাতে যোগ হওয়া গতকালের খবর যেন আজকের জায়গা না খায়
+        today_room = feed_conf.get("per_day", 3) - sum(
+            1 for x in existing + dropped
+            if x.get("source") == feed_conf["name"] and bd_date(x.get("published")) == today)
         fresh = datetime.now(timezone.utc) - timedelta(days=feed_conf.get("days", 3))
         for item in sorted(found, key=lambda x: x["published"], reverse=True):
             if item["link"] in existing_links:
                 continue
             if translate:
-                if room <= 0:
-                    break
                 if datetime.fromisoformat(item["published"]) < fresh:
                     continue
-                room -= 1
+                if bd_date(item["published"]) == today:
+                    if today_room <= 0:
+                        continue
+                    today_room -= 1
+                else:
+                    if room <= 0:
+                        continue
+                    room -= 1
             item["added"] = today
             twin = find_similar(item["title"], dedup_pool)
             if twin is not None:
@@ -351,7 +368,7 @@ def main():
     today = datetime.now(BD).date()
     for x in ready:
         if x.pop("_drop", False):
-            dropped.append({key: x[key] for key in ("title", "title_bn", "link", "source", "added")})
+            dropped.append({key: x[key] for key in ("title", "title_bn", "link", "source", "added", "published")})
     ready = [x for x in ready if x["link"] not in {d["link"] for d in dropped}]
     # ৩০ দিন পর্যন্ত তালিকায় রাখা হয়
     oldest = (today - timedelta(days=30)).isoformat()

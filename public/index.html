@@ -90,9 +90,8 @@
   header .pwa-install-btn[hidden]{display:none;}
   #tabs{margin-top:-1.4rem;max-width:620px;}
   @media (max-width:600px){
-    #tabs{display:grid;grid-template-columns:1fr 1fr 44px;gap:.3rem;width:calc(100% - 1.6rem);padding:.4rem;border-radius:22px;align-items:center;}
-    #tabs #theme-btn{grid-column:3;grid-row:1 / span 2;}
-    #tabs #chips button{border-radius:14px;padding:.3rem .2rem;}
+    #tabs{width:calc(100% - .8rem);}
+    #tabs #chips button{padding:.3rem .2rem;font-size:.9rem;}
   }
 </style>
 </head>
@@ -120,7 +119,7 @@
     <button id="pwa-dialog-confirm" class="pwa-dialog-confirm" type="button">ঠিক আছে</button>
   </div>
 </dialog>
-<footer>সংস্করণ ১.০১৭</footer>
+<footer>সংস্করণ ১.০১৮</footer>
 
 <script>
 function timeAgo(iso){
@@ -130,6 +129,9 @@ function timeAgo(iso){
 function dayLabel(iso){
   const d = new Date(iso);
   return d.toLocaleDateString('bn-BD', { timeZone:'Asia/Dhaka', weekday:'long', day:'numeric', month:'long' });
+}
+function dayLabelKey(iso){
+  return new Date(iso).toLocaleDateString('en-CA', { timeZone:'Asia/Dhaka' });
 }
 function escapeHtml(str){
   const div = document.createElement('div');
@@ -260,13 +262,16 @@ function loadNews(){
       const meta = document.getElementById('meta');
       const all = data.items || [];
       const catOf = i => i.category || 'প্রযুক্তি';
-      document.getElementById('chips').innerHTML = chips(['টেকনোলজি নিউজ','সাপ্তাহিক','নিজে বানাও','দেশের খবর'], category);
+      document.getElementById('chips').innerHTML = chips(['টেকনোলজি নিউজ','সাপ্তাহিক','দেশের খবর'], category);
       const tech = category === 'টেকনোলজি নিউজ';
-      document.getElementById('subtabs').innerHTML = tech ? chips(['বাংলাদেশ','আন্তর্জাতিক'], region) : '';
+      document.getElementById('subtabs').innerHTML = tech ? chips(['বাংলাদেশ','আন্তর্জাতিক','নিজে বানাও'], region) : '';
       if(category === 'সাপ্তাহিক'){ meta.innerHTML = ''; loadWeekly(main); return; }
       if(category === 'দেশের খবর'){ meta.innerHTML = ''; loadPolitics(main); return; }
-      const items = all.filter(i => !tech ? catOf(i) === category
-        : region === 'বাংলাদেশ' ? catOf(i) === 'বাংলাদেশ' : !['বাংলাদেশ','নিজে বানাও'].includes(catOf(i)));
+      // দিন ধরা হয় বাংলাদেশের সময়ে, অ্যাপে যেদিন এসেছে সেই তারিখ
+      const dayOf = i => i.added ? i.added + 'T12:00:00+06:00' : i.published;
+      const items = all.filter(i => region === 'আন্তর্জাতিক'
+        ? !['বাংলাদেশ','নিজে বানাও'].includes(catOf(i)) : catOf(i) === region)
+        .sort((a, b) => dayLabelKey(dayOf(b)).localeCompare(dayLabelKey(dayOf(a))) || new Date(b.published) - new Date(a.published));
 
       meta.innerHTML =
         '<span>' + (tech ? region + ' · ' : '') + 'হালনাগাদ: ' + (data.last_updated ? timeAgo(data.last_updated) : '—') + '</span>' +
@@ -281,7 +286,7 @@ function loadNews(){
       let html = '';
       let lastDay = '';
       items.forEach(item => {
-        const day = dayLabel(item.published);
+        const day = dayLabel(dayOf(item));
         if(day !== lastDay){
           html += '<div class="day-heading">' + day + '</div>';
           lastDay = day;

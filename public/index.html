@@ -38,10 +38,9 @@
   nav button:active{transform:translateY(1px);box-shadow:none;}
   button:focus-visible,a:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
   #tabs{max-width:420px;margin:-1.7rem auto 0;width:calc(100% - 2rem);background:var(--surface);border-radius:999px;box-shadow:var(--e2);padding:.35rem;position:relative;}
-  #subtabs{margin:.9rem 1rem 0;}
-  #subtabs:empty{display:none;}
-  #subtabs button{background:var(--tint);}
-  #subtabs button.on{background:var(--primary);}
+  #tabs #subtabs{position:absolute;top:calc(100% + .3rem);left:.5rem;z-index:10;min-width:12rem;display:flex;flex-direction:column;gap:.2rem;padding:.35rem;background:var(--surface);border:1px solid var(--rule);border-radius:18px;box-shadow:var(--e2);}
+  #tabs #subtabs[hidden]{display:none;}
+  #tabs #subtabs button{flex:none;width:100%;text-align:left;padding:.3rem 1rem;}
   #meta{max-width:640px;margin:.9rem auto 0;padding:0 1.25rem;font-size:.8rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.4rem;}
   main{max-width:640px;margin:0 auto;padding:.6rem 1rem 4rem;}
   .day-heading{font-size:1.05rem;font-weight:700;color:var(--primary);margin:1.6rem 0 .7rem;}
@@ -118,8 +117,7 @@
   <div id="today"></div>
 </header>
 
-<nav id="tabs"><span id="chips"></span><button id="theme-btn" type="button"></button></nav>
-<nav id="subtabs"></nav>
+<nav id="tabs"><span id="chips"></span><button id="theme-btn" type="button"></button><div id="subtabs" hidden></div></nav>
 <div id="meta"></div>
 
 <main id="main">
@@ -134,7 +132,7 @@
     <button id="pwa-dialog-confirm" class="pwa-dialog-confirm" type="button">ঠিক আছে</button>
   </div>
 </dialog>
-<footer>সংস্করণ ১.০১৫</footer>
+<footer>সংস্করণ ১.০১৬</footer>
 
 <script>
 function timeAgo(iso){
@@ -197,10 +195,16 @@ const NEWS_REFRESH_INTERVAL_MS = 60 * 60 * 1000;
 let category = 'টেকনোলজি নিউজ';
 let region = 'বাংলাদেশ';
 function chips(list, active){
-  return list.map(c => '<button type="button" data-c="' + c + '"' + (c === active ? ' class="on"' : '') + '>' + c + '</button>').join('');
+  return list.map(c => '<button type="button" data-c="' + c + '"' + (c === active ? ' class="on"' : '') +
+    (c === 'টেকনোলজি নিউজ' ? ' aria-haspopup="true" aria-expanded="' + !document.getElementById('subtabs').hidden + '">' + c + ' ▾' : '>' + c) + '</button>').join('');
 }
 document.getElementById('tabs').addEventListener('click', e => {
-  if(e.target.dataset.c){ category = e.target.dataset.c; loadNews(); }
+  const c = e.target.dataset.c;
+  if(!c) return;
+  const menu = document.getElementById('subtabs');
+  // টেকনোলজি নিউজে চাপলে ভাগের তালিকা খোলে/বন্ধ হয়
+  menu.hidden = c !== 'টেকনোলজি নিউজ' || !menu.hidden;
+  category = c; loadNews();
 });
 
 function loadPolitics(main){
@@ -218,7 +222,16 @@ function loadPolitics(main){
 }
 
 document.getElementById('subtabs').addEventListener('click', e => {
-  if(e.target.dataset.c){ region = e.target.dataset.c; loadNews(); }
+  e.stopPropagation();
+  if(e.target.dataset.c){ region = e.target.dataset.c; category = 'টেকনোলজি নিউজ'; e.currentTarget.hidden = true; loadNews(); }
+});
+function closeMenu(){
+  document.getElementById('subtabs').hidden = true;
+  const b = document.querySelector('#chips [aria-expanded]');
+  if(b) b.setAttribute('aria-expanded', 'false');
+}
+document.addEventListener('click', e => { if(!e.target.closest('#tabs')) closeMenu(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeMenu();
 });
 
 function loadOverview(main){
@@ -268,7 +281,7 @@ function loadNews(){
         : region === 'বাংলাদেশ' ? catOf(i) === 'বাংলাদেশ' : !['বাংলাদেশ','নিজে বানাও'].includes(catOf(i)));
 
       meta.innerHTML =
-        '<span>হালনাগাদ: ' + (data.last_updated ? timeAgo(data.last_updated) : '—') + '</span>' +
+        '<span>' + (tech ? region + ' · ' : '') + 'হালনাগাদ: ' + (data.last_updated ? timeAgo(data.last_updated) : '—') + '</span>' +
         '<span>মোট ' + items.length.toLocaleString('bn-BD') + 'টি খবর</span>';
 
       const bdTech = tech && region === 'বাংলাদেশ';

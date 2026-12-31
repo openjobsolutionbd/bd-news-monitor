@@ -159,6 +159,7 @@
   #tabs button{font:inherit;min-height:40px;padding:.3rem 1rem;border:1px solid var(--stamp);border-radius:20px;background:transparent;color:var(--stamp);}
   #tabs button.on{background:var(--stamp);color:#fff;}
   .summary{font-size:.95rem;line-height:1.75;margin:0 0 .6rem;}
+  a.kw{text-decoration:none;font-size:.8rem;padding:.25rem .7rem;}
   footer{
     text-align:center;
     font-size:0.72rem;
@@ -282,6 +283,26 @@ document.getElementById('tabs').addEventListener('click', e => {
   if(e.target.dataset.c){ category = e.target.dataset.c; loadNews(); }
 });
 
+function loadWeekly(main){
+  fetch('./weekly.json?_=' + Date.now())
+    .then(r => r.json())
+    .then(data => {
+      if(category !== 'সাপ্তাহিক') return;
+      main.innerHTML = data.weeks.map(week => {
+        let section = '';
+        return '<div class="day-heading">সাপ্তাহিক সারাংশ: ' + escapeHtml(week.label) + '</div>' +
+          week.items.map(i => {
+            const head = i.section !== section ? '<div class="day-heading">' + escapeHtml(section = i.section) + '</div>' : '';
+            const links = i.links.filter(l => l.url.startsWith('https://')).map(l =>
+              '<a class="kw" href="' + encodeURI(decodeURI(l.url)) + '" target="_blank" rel="noopener">' + escapeHtml(l.name) + '</a>').join('');
+            return head + '<article class="clip"><h2>' + escapeHtml(i.title) + '</h2><p class="summary">' +
+              escapeHtml(i.text) + '</p><div class="kw-row">' + links + '</div></article>';
+          }).join('');
+      }).join('');
+    })
+    .catch(() => { main.innerHTML = '<div id="empty">সাপ্তাহিক সারাংশ লোড করা যায়নি।</div>'; });
+}
+
 function loadNews(){
   fetch('./news.json?_=' + Date.now())
     .then(r => r.json())
@@ -290,8 +311,9 @@ function loadNews(){
       const meta = document.getElementById('meta');
       const all = data.items || [];
       const catOf = i => i.category || 'প্রযুক্তি';
-      document.getElementById('tabs').innerHTML = ['সব','AI','রিসার্চ','প্রযুক্তি']
+      document.getElementById('tabs').innerHTML = ['সব','AI','রিসার্চ','প্রযুক্তি','সাপ্তাহিক']
         .map(c => '<button type="button" data-c="' + c + '"' + (c === category ? ' class="on"' : '') + '>' + c + '</button>').join('');
+      if(category === 'সাপ্তাহিক'){ loadWeekly(main); return; }
       const items = all.filter(i => category === 'সব' || catOf(i) === category);
 
       meta.innerHTML =

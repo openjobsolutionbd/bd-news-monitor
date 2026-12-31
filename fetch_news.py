@@ -128,6 +128,7 @@ def classify_entry(entry, path_hints, keywords, only_path_contains=None):
 
 BD = timezone(timedelta(hours=6))
 AI_RE = re.compile(r"\b(AI|A\.I\.|artificial intelligence|machine learning|chatbots?|OpenAI|Anthropic|LLMs?)\b", re.I)
+BUILD_RE = re.compile(r"\b(apps?|websites?|web sites?|no[- ]code|vibe[- ]cod\w*|build\w*|prototyp\w*|agents?|tools?)\b", re.I)
 MODELS = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite"]
 
 
@@ -192,6 +193,8 @@ def fetch_feed_items(feed_conf, path_hints, keywords):
         if feed_conf.get("translate") and not feed_conf.get("use_rules"):
             text = f"{entry.get('title', '')} {strip_tags(entry.get('summary', ''))}"
             matched = not feed_conf.get("ai_filter") or bool(AI_RE.search(text))
+            if feed_conf.get("build_filter"):
+                matched = matched and bool(BUILD_RE.search(text))
             matched_by, hits = "বিভাগ", []
         else:
             matched, matched_by, hits = classify_entry(entry, path_hints, keywords, feed_conf.get("only_path_contains"))

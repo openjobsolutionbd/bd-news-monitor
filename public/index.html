@@ -311,7 +311,7 @@ function loadNews(){
       const meta = document.getElementById('meta');
       const all = data.items || [];
       const catOf = i => i.category || 'প্রযুক্তি';
-      document.getElementById('tabs').innerHTML = ['সব','AI','রিসার্চ','প্রযুক্তি','সাপ্তাহিক']
+      document.getElementById('tabs').innerHTML = ['সব','নিজে বানাও','AI','প্রযুক্তি','সাপ্তাহিক']
         .map(c => '<button type="button" data-c="' + c + '"' + (c === category ? ' class="on"' : '') + '>' + c + '</button>').join('');
       if(category === 'সাপ্তাহিক'){ loadWeekly(main); return; }
       const items = all.filter(i => category === 'সব' || catOf(i) === category);

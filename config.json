@@ -1,6 +1,66 @@
 {
   "feeds": [
     {
+      "name": "Simon Willison",
+      "url": "https://simonwillison.net/atom/everything/",
+      "category": "নিজে বানাও",
+      "translate": true,
+      "ai_filter": false,
+      "build_filter": true,
+      "per_day": 2,
+      "days": 14
+    },
+    {
+      "name": "Replit",
+      "url": "https://blog.replit.com/feed.xml",
+      "category": "নিজে বানাও",
+      "translate": true,
+      "ai_filter": false,
+      "build_filter": true,
+      "per_day": 2,
+      "days": 14
+    },
+    {
+      "name": "OpenAI",
+      "url": "https://openai.com/news/rss.xml",
+      "category": "নিজে বানাও",
+      "translate": true,
+      "ai_filter": false,
+      "build_filter": true,
+      "per_day": 2,
+      "days": 14
+    },
+    {
+      "name": "Google AI",
+      "url": "https://blog.google/technology/ai/rss/",
+      "category": "নিজে বানাও",
+      "translate": true,
+      "ai_filter": false,
+      "build_filter": true,
+      "per_day": 2,
+      "days": 14
+    },
+    {
+      "name": "Zapier",
+      "url": "https://zapier.com/blog/feeds/latest/",
+      "category": "নিজে বানাও",
+      "translate": true,
+      "ai_filter": true,
+      "build_filter": true,
+      "per_day": 2,
+      "days": 14
+    },
+    {
+      "name": "One Useful Thing",
+      "url": "https://www.oneusefulthing.org/feed",
+      "category": "নিজে বানাও",
+      "translate": true,
+      "ai_filter": false,
+      "build_filter": true,
+      "per_day": 2,
+      "days": 14
+    },
+    {
       "name": "MIT Technology Review",
       "url": "https://www.technologyreview.com/topic/artificial-intelligence/feed",
       "category": "AI",
@@ -46,39 +106,6 @@
       "category": "AI",
       "translate": true,
       "ai_filter": false,
-      "per_day": 3
-    },
-    {
-      "name": "Quanta Magazine",
-      "url": "https://www.quantamagazine.org/feed/",
-      "category": "AI",
-      "translate": true,
-      "ai_filter": true,
-      "per_day": 3,
-      "days": 10
-    },
-    {
-      "name": "Nature",
-      "url": "https://www.nature.com/subjects/machine-learning.rss",
-      "category": "রিসার্চ",
-      "translate": true,
-      "ai_filter": false,
-      "per_day": 3,
-      "days": 10
-    },
-    {
-      "name": "arXiv",
-      "url": "https://rss.arxiv.org/rss/cs.AI",
-      "category": "রিসার্চ",
-      "translate": true,
-      "ai_filter": false,
-      "per_day": 3
-    },
-    {
-      "name": "IEEE Spectrum",
-      "url": "https://spectrum.ieee.org/feeds/feed.rss",
-      "category": "প্রযুক্তি",
-      "translate": true,
       "per_day": 3
     }
   ],

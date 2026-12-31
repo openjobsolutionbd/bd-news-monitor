@@ -119,6 +119,7 @@
 </header>
 
 <nav id="tabs"><span id="chips"></span><button id="theme-btn" type="button"></button></nav>
+<nav id="subtabs"></nav>
 <div id="meta"></div>
 
 <main id="main">
@@ -133,7 +134,7 @@
     <button id="pwa-dialog-confirm" class="pwa-dialog-confirm" type="button">ঠিক আছে</button>
   </div>
 </dialog>
-<footer>সংস্করণ ১.০১৪</footer>
+<footer>সংস্করণ ১.০১৫</footer>
 
 <script>
 function timeAgo(iso){
@@ -193,7 +194,8 @@ function highlight(title, keywords){
 // প্রতি ১ ঘণ্টা পর পর নতুন খবর অটো-লোড করার ইন্টারভাল (মিলিসেকেন্ডে)
 const NEWS_REFRESH_INTERVAL_MS = 60 * 60 * 1000;
 
-let category = 'বাংলাদেশ';
+let category = 'টেকনোলজি নিউজ';
+let region = 'বাংলাদেশ';
 function chips(list, active){
   return list.map(c => '<button type="button" data-c="' + c + '"' + (c === active ? ' class="on"' : '') + '>' + c + '</button>').join('');
 }
@@ -215,9 +217,13 @@ function loadPolitics(main){
   }).catch(() => { main.innerHTML = '<div id="empty">লোড করা যায়নি।</div>'; });
 }
 
+document.getElementById('subtabs').addEventListener('click', e => {
+  if(e.target.dataset.c){ region = e.target.dataset.c; loadNews(); }
+});
+
 function loadOverview(main){
   fetch('./bd.json?_=' + Date.now()).then(r => r.json()).then(d => {
-    if(category !== 'বাংলাদেশ' || document.getElementById('overview')) return;
+    if(category !== 'টেকনোলজি নিউজ' || region !== 'বাংলাদেশ' || document.getElementById('overview')) return;
     main.insertAdjacentHTML('beforeend', '<section id="overview"><div class="day-heading">' + escapeHtml(d.title) + ' (' + escapeHtml(d.updated) + ')</div>' +
       d.items.map(i => '<article class="clip"><h2>' + escapeHtml(i.title) + '</h2><p class="summary">' + escapeHtml(i.text) + '</p><div class="kw-row">' +
         i.links.map(l => '<a class="kw" href="' + escapeHtml(l.url) + '" target="_blank" rel="noopener">' + escapeHtml(l.name) + '</a>').join('') +
@@ -253,17 +259,20 @@ function loadNews(){
       const meta = document.getElementById('meta');
       const all = data.items || [];
       const catOf = i => i.category || 'প্রযুক্তি';
-      document.getElementById('chips').innerHTML = chips(['বাংলাদেশ','বিশ্ব','সাপ্তাহিক','নিজে বানাও','দেশের খবর'], category);
+      document.getElementById('chips').innerHTML = chips(['টেকনোলজি নিউজ','সাপ্তাহিক','নিজে বানাও','দেশের খবর'], category);
+      const tech = category === 'টেকনোলজি নিউজ';
+      document.getElementById('subtabs').innerHTML = tech ? chips(['বাংলাদেশ','আন্তর্জাতিক'], region) : '';
       if(category === 'সাপ্তাহিক'){ meta.innerHTML = ''; loadWeekly(main); return; }
       if(category === 'দেশের খবর'){ meta.innerHTML = ''; loadPolitics(main); return; }
-      const items = all.filter(i => category === 'বিশ্ব'
-        ? !['বাংলাদেশ','নিজে বানাও'].includes(catOf(i)) : catOf(i) === category);
+      const items = all.filter(i => !tech ? catOf(i) === category
+        : region === 'বাংলাদেশ' ? catOf(i) === 'বাংলাদেশ' : !['বাংলাদেশ','নিজে বানাও'].includes(catOf(i)));
 
       meta.innerHTML =
         '<span>হালনাগাদ: ' + (data.last_updated ? timeAgo(data.last_updated) : '—') + '</span>' +
         '<span>মোট ' + items.length.toLocaleString('bn-BD') + 'টি খবর</span>';
 
-      if(items.length === 0 && category !== 'বাংলাদেশ'){
+      const bdTech = tech && region === 'বাংলাদেশ';
+      if(items.length === 0 && !bdTech){
         main.innerHTML = '<div id="empty">এখনও কোনো মিলে যাওয়া খবর পাওয়া যায়নি। কনফিগারেশনে কীওয়ার্ড ঠিক আছে কিনা দেখুন।</div>';
         return;
       }
@@ -293,7 +302,7 @@ function loadNews(){
           '</article>';
       });
       main.innerHTML = html;
-      if(category === 'বাংলাদেশ') loadOverview(main);
+      if(bdTech) loadOverview(main);
     })
     .catch(err => {
       document.getElementById('main').innerHTML = '<div id="empty">ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না। সংযোগ চালু করে আবার চেষ্টা করুন।</div>';

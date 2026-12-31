@@ -29,12 +29,7 @@
     --e1:0 1px 2px rgba(0,0,0,.14),0 2px 8px rgba(0,0,0,.08);--e2:0 3px 8px rgba(0,0,0,.14),0 10px 26px rgba(0,0,0,.10);}
   *{box-sizing:border-box;}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:'Tinos','Tiro Bangla',serif;-webkit-font-smoothing:antialiased;}
-  nav{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;}
-  nav button{font:inherit;min-height:44px;border:0;border-radius:999px;padding:.3rem 1.1rem;cursor:pointer;background:transparent;color:var(--ink);}
-  nav button.on{background:var(--primary);color:var(--on-accent);}
-  nav button:active{transform:translateY(1px);box-shadow:none;}
   button:focus-visible,a:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
-  #tabs{max-width:420px;margin:-1.7rem auto 0;width:calc(100% - 2rem);background:var(--surface);border-radius:999px;box-shadow:var(--e2);padding:.35rem;position:relative;}
   #tabs #subtabs{position:absolute;top:calc(100% + .3rem);left:.5rem;z-index:10;min-width:12rem;display:flex;flex-direction:column;gap:.2rem;padding:.35rem;background:var(--surface);border:1px solid var(--rule);border-radius:18px;box-shadow:var(--e2);}
   #tabs #subtabs[hidden]{display:none;}
   #tabs #subtabs button{flex:none;width:100%;text-align:left;padding:.3rem 1rem;}
@@ -64,47 +59,49 @@
   body{padding-bottom:env(safe-area-inset-bottom);}
   :root[data-theme="dark"]{color-scheme:dark;--bg:#121212;--surface:#1d1d1d;--ink:#e8e4de;--primary:#2aad6e;--on-accent:#06140d;--tint:#0d2018;--rule:#333;
     --e1:0 1px 3px rgba(0,0,0,.6);--e2:0 8px 24px rgba(0,0,0,.7);}
-  :root[data-theme="dark"] header{background:#004d2c;color:#f2f2f2;}
-  :root[data-theme="dark"] :is(.clip,#tabs,.pwa-install-dialog){border:1px solid var(--rule);}
-  #tabs{flex-wrap:nowrap;gap:0;}
-  #chips{display:contents;}
-  #tabs button{flex:1 1 auto;padding:.3rem .5rem;white-space:nowrap;font-size:.95rem;}
-  #tabs #theme-btn{flex:0 0 44px;width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;}
+  :root[data-theme="dark"] :is(.clip,.pwa-install-dialog){border:1px solid var(--rule);}
   .pwa-install-btn{margin:0 auto 0 0;font-size:.85rem;}
-  #tabs{margin-top:-1.5rem;}
   .pwa-install-btn{margin:.7rem auto 0;}
   .pwa-install-btn[hidden]{display:none;}
-  #tabs{box-shadow:var(--e2);}
   .pwa-install-btn{margin-top:.4rem;}
   .papers{list-style:none;margin:0;padding:0;}
   .papers li{border-top:1px solid var(--rule);}
   .papers a{display:block;min-height:44px;padding:.55rem 0;color:var(--ink);text-decoration:none;line-height:1.6;}
   .papers b{color:var(--primary);}
   .note{font-size:.75rem;text-align:center;}
-  /* হেডার ও মেনু */
-  header{background:linear-gradient(160deg,#007a48,#005a34);color:#fff;text-align:center;padding:calc(1rem + env(safe-area-inset-top)) 1rem 2.4rem;border-radius:0 0 24px 24px;}
-  header h1{margin:0;font-size:1.75rem;font-weight:700;line-height:1.2;letter-spacing:.02em;}
-  header .sub{font-size:.85rem;margin-top:.25rem;opacity:.9;}
-  #today{display:inline-block;margin-top:.6rem;padding:.15rem .9rem;border-top:1px solid rgba(255,255,255,.35);font-size:.78rem;}
-  header .pwa-install-btn{margin:.6rem auto 0;font-size:.85rem;background:#fff;color:#006B3F;}
+  /* ম্যাটেরিয়াল ধাঁচের পাতলা উপরের বার */
+  #top{position:sticky;top:0;z-index:20;background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.18);padding-top:env(safe-area-inset-top);}
+  header{display:flex;align-items:center;gap:.6rem;max-width:640px;margin:0 auto;padding:0 1rem;height:48px;}
+  header h1{margin:0;font-size:1.3rem;font-weight:700;color:var(--primary);white-space:nowrap;}
+  #today{margin-left:auto;font-size:.75rem;white-space:nowrap;}
+  header .pwa-install-btn{margin:0;min-height:36px;padding:.2rem .7rem;font-size:.75rem;background:var(--tint);white-space:nowrap;}
   header .pwa-install-btn[hidden]{display:none;}
-  #tabs{margin-top:-1.4rem;max-width:620px;}
-  @media (max-width:600px){
-    #tabs{width:calc(100% - .8rem);}
-    #tabs #chips button{padding:.3rem .2rem;font-size:.9rem;}
-  }
+  #tabs{display:flex;align-items:stretch;max-width:640px;margin:0 auto;position:relative;padding:0 .25rem;}
+  #chips{display:contents;}
+  #tabs button{font:inherit;border:0;background:transparent;color:var(--ink);cursor:pointer;min-height:44px;}
+  #tabs #chips button{flex:1 1 auto;padding:0 .25rem;white-space:nowrap;font-size:.92rem;border-bottom:3px solid transparent;}
+  #tabs #chips button.on{color:var(--primary);font-weight:700;border-bottom-color:var(--primary);}
+  #tabs #theme-btn{flex:0 0 44px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;}
+  #tabs #subtabs button{font:inherit;border-radius:10px;}
+  #tabs #subtabs button.on{background:var(--tint);color:var(--primary);font-weight:700;}
+  #tabs #subtabs{border-radius:12px;top:calc(100% + .15rem);}
+  #meta{margin-top:.5rem;font-size:.72rem;}
+  main{padding:.3rem .6rem 4rem;}
+  .day-heading{margin:.8rem .3rem .4rem;font-size:.92rem;}
+  .clip{border-radius:12px;padding:.8rem .9rem;margin-bottom:.55rem;}
 </style>
 </head>
 <body>
 
+<div id="top">
 <header>
   <h1>Tech News</h1>
-  <div class="sub">এআই প্রযুক্তি, আইসিটি এবং শিক্ষা বিষয়ক খবর</div>
-  <button id="pwa-install-btn" class="pwa-install-btn" type="button" hidden>📲 অ্যাপ ইনস্টল করুন</button>
   <div id="today"></div>
+  <button id="pwa-install-btn" class="pwa-install-btn" type="button" hidden>ইনস্টল</button>
 </header>
 
 <nav id="tabs"><span id="chips"></span><button id="theme-btn" type="button"></button><div id="subtabs" hidden></div></nav>
+</div>
 <div id="meta"></div>
 
 <main id="main">
@@ -119,7 +116,7 @@
     <button id="pwa-dialog-confirm" class="pwa-dialog-confirm" type="button">ঠিক আছে</button>
   </div>
 </dialog>
-<footer>সংস্করণ ১.০১৮</footer>
+<footer>সংস্করণ ১.০১৯</footer>
 
 <script>
 function timeAgo(iso){
@@ -421,7 +418,7 @@ document.addEventListener('visibilitychange', () => {
 })();
 </script>
 <script>
-document.getElementById('today').textContent = new Date().toLocaleDateString('bn-BD', { timeZone:'Asia/Dhaka', weekday:'long', day:'numeric', month:'long' });
+document.getElementById('today').textContent = new Date().toLocaleDateString('bn-BD', { timeZone:'Asia/Dhaka', weekday:'short', day:'numeric', month:'short' });
 </script>
 </body>
 </html>

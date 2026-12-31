@@ -11,6 +11,8 @@ from urllib.parse import urlsplit
 
 from fetch_news import MODELS, ROOT, article_text, load_config
 
+# মিল খোঁজার কাজে হালকা মডেল ভুল করে, তাই আগে শক্তিশালী মডেল, না পেলে হালকা
+POLITICS_MODELS = ["gemini-3.5-flash"] + MODELS
 OUT_PATH = ROOT / "public" / "politics.json"
 UA = "bd-news-monitor/1.0 (+https://github.com/openjobsolutionbd/bd-news-monitor)"
 NS = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9", "n": "http://www.google.com/schemas/sitemap-news/0.9"}
@@ -59,13 +61,14 @@ def parse_sitemap(xml, source, since, limit=100):
 
 def ask(prompt):
     body = json.dumps({"contents": [{"parts": [{"text": prompt}]}],
-                       "generationConfig": {"responseMimeType": "application/json"}}).encode()
-    for model in MODELS:
+                       "generationConfig": {"responseMimeType": "application/json", "temperature": 0}}).encode()
+    for model in POLITICS_MODELS:
         try:
             req = urllib.request.Request(
                 f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
                 data=body, headers={"Content-Type": "application/json", "x-goog-api-key": os.environ["GEMINI_API_KEY"]})
             res = json.load(urllib.request.urlopen(req, timeout=120))
+            print(f"মডেল: {model}")
             return json.loads(res["candidates"][0]["content"]["parts"][0]["text"])
         except Exception as e:
             print(f"::warning::{model}: {e}")

@@ -86,14 +86,25 @@
   #theme-btn{position:absolute;right:.8rem;top:calc(.9rem + env(safe-area-inset-top));}
   .pwa-install-btn{margin:.7rem auto 0;}
   .pwa-install-btn[hidden]{display:none;}
+  header{overflow:hidden;isolation:isolate;padding-bottom:2.8rem;border-radius:0 0 32px 32px;box-shadow:var(--e2);}
+  header::before,header::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.07);z-index:-1;}
+  header::before{width:220px;height:220px;left:-80px;top:-90px;}
+  header::after{width:160px;height:160px;right:-50px;bottom:-60px;}
+  .mark{width:54px;height:54px;margin:0 auto .6rem;display:flex;align-items:center;justify-content:center;border-radius:18px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);}
+  header h1{font-size:2rem;font-weight:700;letter-spacing:.01em;padding:0;line-height:1.2;}
+  header .sub{font-size:.95rem;margin-top:.35rem;}
+  #today{display:inline-block;margin-top:.8rem;padding:.2rem .9rem;border-radius:999px;background:rgba(255,255,255,.14);font-size:.8rem;}
+  #tabs{box-shadow:var(--e2);}
 </style>
 </head>
 <body>
 
 <header>
+  <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="3"/><path d="M10 10h4v4h-4zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></div>
   <h1>Tech News</h1>
   <div class="sub">এআই প্রযুক্তি, আইসিটি এবং শিক্ষা বিষয়ক খবর</div>
   <button id="pwa-install-btn" class="pwa-install-btn" type="button" hidden>📲 অ্যাপ ইনস্টল করুন</button>
+  <div id="today"></div>
   <button id="theme-btn" type="button"></button>
 </header>
 
@@ -112,7 +123,7 @@
     <button id="pwa-dialog-confirm" class="pwa-dialog-confirm" type="button">ঠিক আছে</button>
   </div>
 </dialog>
-<footer>সংস্করণ ১.৪</footer>
+<footer>সংস্করণ ১.৫</footer>
 
 <script>
 function timeAgo(iso){
@@ -368,6 +379,9 @@ document.addEventListener('visibilitychange', () => {
   });
   label();
 })();
+</script>
+<script>
+document.getElementById('today').textContent = new Date().toLocaleDateString('bn-BD', { timeZone:'Asia/Dhaka', weekday:'long', day:'numeric', month:'long' });
 </script>
 </body>
 </html>

@@ -73,7 +73,7 @@
   :root[data-theme="dark"] :is(.clip,#tabs,.pwa-install-dialog){border:1px solid var(--rule);}
   #tabs{flex-wrap:nowrap;gap:0;}
   #chips{display:contents;}
-  @media (max-width:340px){#tabs{width:calc(100% - 1rem);} #tabs #chips button{padding:.3rem .3rem;font-size:.9rem;}}
+  @media (max-width:480px){#tabs{width:calc(100% - .8rem);border-radius:24px;flex-wrap:wrap;} #tabs #chips button{flex:1 1 28%;padding:.3rem .2rem;} #tabs #theme-btn{flex:1 1 28%;width:auto;}}
   #tabs button{flex:1 1 auto;padding:.3rem .5rem;white-space:nowrap;font-size:.95rem;}
   #tabs #theme-btn{flex:0 0 44px;width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;}
   header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;padding:calc(.6rem + env(safe-area-inset-top)) 1rem 2.2rem;border-radius:0 0 22px 22px;}
@@ -133,7 +133,7 @@
     <button id="pwa-dialog-confirm" class="pwa-dialog-confirm" type="button">ঠিক আছে</button>
   </div>
 </dialog>
-<footer>সংস্করণ ১.০১৩</footer>
+<footer>সংস্করণ ১.০১৪</footer>
 
 <script>
 function timeAgo(iso){
@@ -203,15 +203,16 @@ document.getElementById('tabs').addEventListener('click', e => {
 
 function loadPolitics(main){
   fetch('./politics.json?_=' + Date.now()).then(r => r.ok ? r.json() : null).then(d => {
-    if(!d || category !== 'বাংলাদেশ' || document.getElementById('politics')) return;
+    if(category !== 'দেশের খবর') return;
+    if(!d){ main.innerHTML = '<div id="empty">এখনও কোনো খবর নেই।</div>'; return; }
     const n = x => x.toLocaleString('bn-BD');
-    main.insertAdjacentHTML('afterbegin', '<section id="politics"><div class="day-heading">রাজনীতি · ' + timeAgo(d.last_updated) + '</div>' +
+    main.innerHTML = ('<section id="politics"><div class="day-heading">রাজনীতি · ' + timeAgo(d.last_updated) + '</div>' +
       d.topics.map(t => '<article class="clip"><div class="clip-top"><span class="source">' + n(t.articles.length) + 'টি পত্রিকা</span></div>' +
         '<h2>' + escapeHtml(t.title) + '</h2><p class="summary">' + escapeHtml(t.summary) + '</p><ul class="papers">' +
         t.articles.filter(a => a.link.startsWith('https://')).map(a => '<li><a href="' + escapeHtml(a.link) + '" target="_blank" rel="noopener"><b>' +
           escapeHtml(a.source) + '</b> ' + escapeHtml(a.title) + '</a></li>').join('') + '</ul></article>').join('') +
       '<p class="note">সারসংক্ষেপ AI-এর লেখা। পুরোটা জানতে মূল খবর পড়ুন।</p></section>');
-  }).catch(() => {});
+  }).catch(() => { main.innerHTML = '<div id="empty">লোড করা যায়নি।</div>'; });
 }
 
 function loadOverview(main){
@@ -252,8 +253,9 @@ function loadNews(){
       const meta = document.getElementById('meta');
       const all = data.items || [];
       const catOf = i => i.category || 'প্রযুক্তি';
-      document.getElementById('chips').innerHTML = chips(['বাংলাদেশ','বিশ্ব','সাপ্তাহিক','নিজে বানাও'], category);
+      document.getElementById('chips').innerHTML = chips(['বাংলাদেশ','বিশ্ব','সাপ্তাহিক','নিজে বানাও','দেশের খবর'], category);
       if(category === 'সাপ্তাহিক'){ meta.innerHTML = ''; loadWeekly(main); return; }
+      if(category === 'দেশের খবর'){ meta.innerHTML = ''; loadPolitics(main); return; }
       const items = all.filter(i => category === 'বিশ্ব'
         ? !['বাংলাদেশ','নিজে বানাও'].includes(catOf(i)) : catOf(i) === category);
 
@@ -291,7 +293,7 @@ function loadNews(){
           '</article>';
       });
       main.innerHTML = html;
-      if(category === 'বাংলাদেশ'){ if(html) main.insertAdjacentHTML('afterbegin', '<div class="day-heading">প্রযুক্তি</div>'); loadPolitics(main); loadOverview(main); }
+      if(category === 'বাংলাদেশ') loadOverview(main);
     })
     .catch(err => {
       document.getElementById('main').innerHTML = '<div id="empty">ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না। সংযোগ চালু করে আবার চেষ্টা করুন।</div>';

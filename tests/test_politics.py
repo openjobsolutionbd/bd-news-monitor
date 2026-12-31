@@ -21,6 +21,10 @@ class PoliticsTest(unittest.TestCase):
         topics = politics.pick_topics([[0, 1], [0, 2, 1, 99], [2, 3]], items)
         self.assertEqual([[x["source"] for x in t] for t in topics], [["ক", "খ"]])
 
+    def test_as_groups_accepts_other_shapes(self):
+        self.assertEqual(politics.as_groups({"groups": [{"ids": ["1", 2]}, [3]]}), [[1, 2], [3]])
+        self.assertEqual(politics.as_groups(None), [])
+
 
 if __name__ == "__main__":
     unittest.main()

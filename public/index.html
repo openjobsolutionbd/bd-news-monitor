@@ -113,8 +113,8 @@
   <div id="today"></div>
 </header>
 
-<div id="meta"></div>
 <nav id="tabs"><span id="chips"></span><button id="theme-btn" type="button"></button></nav>
+<div id="meta"></div>
 
 <main id="main">
   <div id="loading">খবর লোড হচ্ছে…</div>
@@ -128,7 +128,7 @@
     <button id="pwa-dialog-confirm" class="pwa-dialog-confirm" type="button">ঠিক আছে</button>
   </div>
 </dialog>
-<footer>সংস্করণ ১.০১১</footer>
+<footer>সংস্করণ ১.০১২</footer>
 
 <script>
 function timeAgo(iso){
@@ -241,7 +241,7 @@ function loadNews(){
 
       meta.innerHTML =
         '<span>হালনাগাদ: ' + (data.last_updated ? timeAgo(data.last_updated) : '—') + '</span>' +
-        '<span>মোট ' + items.length + 'টি খবর</span>';
+        '<span>মোট ' + items.length.toLocaleString('bn-BD') + 'টি খবর</span>';
 
       if(items.length === 0 && category !== 'বাংলাদেশ'){
         main.innerHTML = '<div id="empty">এখনও কোনো মিলে যাওয়া খবর পাওয়া যায়নি। কনফিগারেশনে কীওয়ার্ড ঠিক আছে কিনা দেখুন।</div>';

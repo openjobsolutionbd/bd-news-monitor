@@ -101,6 +101,11 @@
   header .sub{font-size:.82rem;margin-top:.1rem;}
   #today{margin-top:.35rem;padding:.05rem .7rem;font-size:.75rem;}
   .pwa-install-btn{margin-top:.4rem;}
+  .papers{list-style:none;margin:0;padding:0;}
+  .papers li{border-top:1px solid var(--rule);}
+  .papers a{display:block;min-height:44px;padding:.55rem 0;color:var(--ink);text-decoration:none;line-height:1.6;}
+  .papers b{color:var(--primary);}
+  .note{font-size:.75rem;text-align:center;}
 </style>
 </head>
 <body>
@@ -128,7 +133,7 @@
     <button id="pwa-dialog-confirm" class="pwa-dialog-confirm" type="button">ঠিক আছে</button>
   </div>
 </dialog>
-<footer>সংস্করণ ১.০১২</footer>
+<footer>সংস্করণ ১.০১৩</footer>
 
 <script>
 function timeAgo(iso){
@@ -195,6 +200,19 @@ function chips(list, active){
 document.getElementById('tabs').addEventListener('click', e => {
   if(e.target.dataset.c){ category = e.target.dataset.c; loadNews(); }
 });
+
+function loadPolitics(main){
+  fetch('./politics.json?_=' + Date.now()).then(r => r.ok ? r.json() : null).then(d => {
+    if(!d || category !== 'বাংলাদেশ' || document.getElementById('politics')) return;
+    const n = x => x.toLocaleString('bn-BD');
+    main.insertAdjacentHTML('afterbegin', '<section id="politics"><div class="day-heading">রাজনীতি · ' + timeAgo(d.last_updated) + '</div>' +
+      d.topics.map(t => '<article class="clip"><div class="clip-top"><span class="source">' + n(t.articles.length) + 'টি পত্রিকা</span></div>' +
+        '<h2>' + escapeHtml(t.title) + '</h2><p class="summary">' + escapeHtml(t.summary) + '</p><ul class="papers">' +
+        t.articles.filter(a => a.link.startsWith('https://')).map(a => '<li><a href="' + escapeHtml(a.link) + '" target="_blank" rel="noopener"><b>' +
+          escapeHtml(a.source) + '</b> ' + escapeHtml(a.title) + '</a></li>').join('') + '</ul></article>').join('') +
+      '<p class="note">সারসংক্ষেপ AI-এর লেখা। পুরোটা জানতে মূল খবর পড়ুন।</p></section>');
+  }).catch(() => {});
+}
 
 function loadOverview(main){
   fetch('./bd.json?_=' + Date.now()).then(r => r.json()).then(d => {
@@ -273,7 +291,7 @@ function loadNews(){
           '</article>';
       });
       main.innerHTML = html;
-      if(category === 'বাংলাদেশ') loadOverview(main);
+      if(category === 'বাংলাদেশ'){ if(html) main.insertAdjacentHTML('afterbegin', '<div class="day-heading">প্রযুক্তি</div>'); loadPolitics(main); loadOverview(main); }
     })
     .catch(err => {
       document.getElementById('main').innerHTML = '<div id="empty">ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না। সংযোগ চালু করে আবার চেষ্টা করুন।</div>';

@@ -1,4 +1,9 @@
 {
+  "politics_sources": [
+    {"name": "প্রথম আলো", "sitemap": "https://www.prothomalo.com/news_sitemap.xml"},
+    {"name": "যুগান্তর", "sitemap": "https://www.jugantor.com/news_sitemap.xml"},
+    {"name": "bdnews24", "sitemap": "https://bangla.bdnews24.com/news_sitemap.xml"}
+  ],
   "feeds": [
     {
       "name": "The Daily Star",

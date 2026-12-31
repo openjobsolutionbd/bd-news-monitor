@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.dataset.theme='dark';}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>খবরের খাতা — কীওয়ার্ড মনিটর</title>
+<title>দিগন্ত — AI ও প্রযুক্তি</title>
 
 <!-- PWA: ম্যানিফেস্ট ও থিম -->
 <link rel="manifest" href="./manifest.json">
@@ -19,7 +19,7 @@
 <!-- iOS-এ হোম-স্ক্রিনে যোগ করার জন্য প্রয়োজনীয় মেটা ট্যাগ -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="খবরের খাতা">
+<meta name="apple-mobile-web-app-title" content="দিগন্ত">
 
 <link rel="stylesheet" href="./fonts.css">
 <style>
@@ -71,14 +71,15 @@
     --e1:0 1px 3px rgba(0,0,0,.6);--e2:0 8px 24px rgba(0,0,0,.7);}
   :root[data-theme="dark"] header{background:#004d2c;color:#f2f2f2;}
   :root[data-theme="dark"] :is(.clip,#tabs,.pwa-install-dialog){border:1px solid var(--rule);}
-  #tabs{flex-wrap:wrap;border-radius:24px;}
+  #tabs{flex-wrap:nowrap;gap:0;}
+  #tabs button{flex:1 1 auto;padding:.3rem .5rem;white-space:nowrap;font-size:.95rem;}
   #theme-btn{display:block;margin:.6rem auto 0;min-height:44px;padding:.3rem 1.1rem;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer;}
 </style>
 </head>
 <body>
 
 <header>
-  <h1>খবরের খাতা</h1>
+  <h1>দিগন্ত</h1>
   <div class="sub">বাংলাদেশ ও বিশ্বের AI এবং প্রযুক্তি</div>
   <button id="pwa-install-btn" class="pwa-install-btn" type="button" hidden>📲 অ্যাপ ইনস্টল করুন</button>
   <button id="theme-btn" type="button"></button>
@@ -86,21 +87,20 @@
 
 <div id="meta"></div>
 <nav id="tabs"></nav>
-<nav id="subtabs"></nav>
 
 <main id="main">
   <div id="loading">খবর লোড হচ্ছে…</div>
 </main>
 
 <dialog id="pwa-install-dialog" class="pwa-install-dialog" aria-labelledby="pwa-dialog-title">
-  <h2 id="pwa-dialog-title">খবরের খাতা ইনস্টল করুন</h2>
+  <h2 id="pwa-dialog-title">দিগন্ত ইনস্টল করুন</h2>
   <p id="pwa-install-note">অ্যাপটি হোম স্ক্রিনে যোগ করতে ব্রাউজারের নির্দেশনা অনুসরণ করুন।</p>
   <div class="pwa-dialog-actions">
     <button id="pwa-dialog-close" class="pwa-dialog-close" type="button">বন্ধ করুন</button>
     <button id="pwa-dialog-confirm" class="pwa-dialog-confirm" type="button">ঠিক আছে</button>
   </div>
 </dialog>
-<footer>স্বয়ংক্রিয়ভাবে হালনাগাদ হয় · GitHub Actions + Cloudflare Pages</footer>
+<footer>সংস্করণ ১.০</footer>
 
 <script>
 function timeAgo(iso){
@@ -161,20 +161,16 @@ function highlight(title, keywords){
 const NEWS_REFRESH_INTERVAL_MS = 60 * 60 * 1000;
 
 let category = 'বাংলাদেশ';
-let sub = 'সব';
 function chips(list, active){
   return list.map(c => '<button type="button" data-c="' + c + '"' + (c === active ? ' class="on"' : '') + '>' + c + '</button>').join('');
 }
 document.getElementById('tabs').addEventListener('click', e => {
   if(e.target.dataset.c){ category = e.target.dataset.c; loadNews(); }
 });
-document.getElementById('subtabs').addEventListener('click', e => {
-  if(e.target.dataset.c){ sub = e.target.dataset.c; loadNews(); }
-});
 
 function loadOverview(main){
   fetch('./bd.json?_=' + Date.now()).then(r => r.json()).then(d => {
-    if(category !== 'কোন দিকে যাচ্ছে' || document.getElementById('overview')) return;
+    if(category !== 'বাংলাদেশ' || document.getElementById('overview')) return;
     main.insertAdjacentHTML('afterbegin', '<section id="overview"><div class="day-heading">' + escapeHtml(d.title) + ' (' + escapeHtml(d.updated) + ')</div>' +
       d.items.map(i => '<article class="clip"><h2>' + escapeHtml(i.title) + '</h2><p class="summary">' + escapeHtml(i.text) + '</p><div class="kw-row">' +
         i.links.map(l => '<a class="kw" href="' + escapeHtml(l.url) + '" target="_blank" rel="noopener">' + escapeHtml(l.name) + '</a>').join('') +
@@ -210,18 +206,16 @@ function loadNews(){
       const meta = document.getElementById('meta');
       const all = data.items || [];
       const catOf = i => i.category || 'প্রযুক্তি';
-      document.getElementById('tabs').innerHTML = chips(['বাংলাদেশ','কোন দিকে যাচ্ছে','বিশ্ব','সাপ্তাহিক'], category);
-      document.getElementById('subtabs').innerHTML = category === 'বিশ্ব' ? chips(['সব','নিজে বানাও','AI','প্রযুক্তি'], sub) : '';
+      document.getElementById('tabs').innerHTML = chips(['বাংলাদেশ','নিজে বানাও','বিশ্ব','সাপ্তাহিক'], category);
       if(category === 'সাপ্তাহিক'){ meta.innerHTML = ''; loadWeekly(main); return; }
-      if(category === 'কোন দিকে যাচ্ছে'){ meta.innerHTML = ''; main.innerHTML = ''; loadOverview(main); return; }
-      const items = all.filter(i => category === 'বাংলাদেশ' ? catOf(i) === category
-        : catOf(i) !== 'বাংলাদেশ' && (sub === 'সব' || catOf(i) === sub));
+      const items = all.filter(i => category === 'বিশ্ব'
+        ? !['বাংলাদেশ','নিজে বানাও'].includes(catOf(i)) : catOf(i) === category);
 
       meta.innerHTML =
         '<span>হালনাগাদ: ' + (data.last_updated ? timeAgo(data.last_updated) : '—') + '</span>' +
         '<span>মোট ' + items.length + 'টি খবর</span>';
 
-      if(items.length === 0){
+      if(items.length === 0 && category !== 'বাংলাদেশ'){
         main.innerHTML = '<div id="empty">এখনও কোনো মিলে যাওয়া খবর পাওয়া যায়নি। কনফিগারেশনে কীওয়ার্ড ঠিক আছে কিনা দেখুন।</div>';
         return;
       }
@@ -251,6 +245,7 @@ function loadNews(){
           '</article>';
       });
       main.innerHTML = html;
+      if(category === 'বাংলাদেশ') loadOverview(main);
     })
     .catch(err => {
       document.getElementById('main').innerHTML = '<div id="empty">ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না। সংযোগ চালু করে আবার চেষ্টা করুন।</div>';

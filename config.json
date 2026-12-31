@@ -1,6 +1,69 @@
 {
   "feeds": [
     {
+      "name": "Rest of World",
+      "url": "https://restofworld.org/feed/latest",
+      "category": "প্রযুক্তি",
+      "translate": true,
+      "tech_filter": false,
+      "per_day": 3,
+      "days": 7
+    },
+    {
+      "name": "Future Startup",
+      "url": "https://futurestartup.com/feed/",
+      "category": "বাংলাদেশ",
+      "translate": true,
+      "tech_filter": true,
+      "per_day": 2,
+      "days": 7
+    },
+    {
+      "name": "BSS",
+      "url": "https://www.bssnews.net/rss.xml",
+      "category": "বাংলাদেশ",
+      "translate": true,
+      "tech_filter": true,
+      "per_day": 2,
+      "days": 7
+    },
+    {
+      "name": "bdnews24",
+      "url": "https://bdnews24.com/?widgetName=rssfeed&widgetId=1150&getXmlFeed=true",
+      "category": "বাংলাদেশ",
+      "translate": true,
+      "tech_filter": true,
+      "per_day": 2,
+      "days": 7
+    },
+    {
+      "name": "The Financial Express",
+      "url": "https://thefinancialexpress.com.bd/feed",
+      "category": "বাংলাদেশ",
+      "translate": true,
+      "tech_filter": true,
+      "per_day": 2,
+      "days": 7
+    },
+    {
+      "name": "Dhaka Tribune",
+      "url": "https://www.dhakatribune.com/feed/",
+      "category": "বাংলাদেশ",
+      "translate": true,
+      "tech_filter": true,
+      "per_day": 2,
+      "days": 7
+    },
+    {
+      "name": "The Business Standard",
+      "url": "https://www.tbsnews.net/rss.xml",
+      "category": "বাংলাদেশ",
+      "translate": true,
+      "tech_filter": true,
+      "per_day": 2,
+      "days": 7
+    },
+    {
       "name": "Simon Willison",
       "url": "https://simonwillison.net/atom/everything/",
       "category": "নিজে বানাও",

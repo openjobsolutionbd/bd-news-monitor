@@ -2,6 +2,7 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
+<script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.dataset.theme='dark';}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>খবরের খাতা — কীওয়ার্ড মনিটর</title>
 
@@ -66,6 +67,12 @@
   @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
   body{padding-bottom:env(safe-area-inset-bottom);}
   header{padding-top:calc(1.6rem + env(safe-area-inset-top));}
+  :root[data-theme="dark"]{color-scheme:dark;--bg:#121212;--surface:#1d1d1d;--ink:#e8e4de;--primary:#2aad6e;--on-accent:#06140d;--tint:#0d2018;--rule:#333;
+    --e1:0 1px 3px rgba(0,0,0,.6);--e2:0 8px 24px rgba(0,0,0,.7);}
+  :root[data-theme="dark"] header{background:#004d2c;color:#f2f2f2;}
+  :root[data-theme="dark"] :is(.clip,#tabs,.pwa-install-dialog){border:1px solid var(--rule);}
+  #tabs{flex-wrap:wrap;border-radius:24px;}
+  #theme-btn{display:block;margin:.6rem auto 0;min-height:44px;padding:.3rem 1.1rem;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer;}
 </style>
 </head>
 <body>
@@ -74,6 +81,7 @@
   <h1>খবরের খাতা</h1>
   <div class="sub">বাংলাদেশ ও বিশ্বের AI এবং প্রযুক্তি</div>
   <button id="pwa-install-btn" class="pwa-install-btn" type="button" hidden>📲 অ্যাপ ইনস্টল করুন</button>
+  <button id="theme-btn" type="button"></button>
 </header>
 
 <div id="meta"></div>
@@ -166,12 +174,12 @@ document.getElementById('subtabs').addEventListener('click', e => {
 
 function loadOverview(main){
   fetch('./bd.json?_=' + Date.now()).then(r => r.json()).then(d => {
-    if(category !== 'বাংলাদেশ' || document.getElementById('overview')) return;
+    if(category !== 'কোন দিকে যাচ্ছে' || document.getElementById('overview')) return;
     main.insertAdjacentHTML('afterbegin', '<section id="overview"><div class="day-heading">' + escapeHtml(d.title) + ' (' + escapeHtml(d.updated) + ')</div>' +
       d.items.map(i => '<article class="clip"><h2>' + escapeHtml(i.title) + '</h2><p class="summary">' + escapeHtml(i.text) + '</p><div class="kw-row">' +
         i.links.map(l => '<a class="kw" href="' + escapeHtml(l.url) + '" target="_blank" rel="noopener">' + escapeHtml(l.name) + '</a>').join('') +
         '</div></article>').join('') + '</section>');
-  }).catch(() => {});
+  }).catch(() => { main.innerHTML = '<div id="empty">লোড করা যায়নি।</div>'; });
 }
 
 function loadWeekly(main){
@@ -202,9 +210,10 @@ function loadNews(){
       const meta = document.getElementById('meta');
       const all = data.items || [];
       const catOf = i => i.category || 'প্রযুক্তি';
-      document.getElementById('tabs').innerHTML = chips(['বাংলাদেশ','বিশ্ব','সাপ্তাহিক'], category);
+      document.getElementById('tabs').innerHTML = chips(['বাংলাদেশ','কোন দিকে যাচ্ছে','বিশ্ব','সাপ্তাহিক'], category);
       document.getElementById('subtabs').innerHTML = category === 'বিশ্ব' ? chips(['সব','নিজে বানাও','AI','প্রযুক্তি'], sub) : '';
       if(category === 'সাপ্তাহিক'){ meta.innerHTML = ''; loadWeekly(main); return; }
+      if(category === 'কোন দিকে যাচ্ছে'){ meta.innerHTML = ''; main.innerHTML = ''; loadOverview(main); return; }
       const items = all.filter(i => category === 'বাংলাদেশ' ? catOf(i) === category
         : catOf(i) !== 'বাংলাদেশ' && (sub === 'সব' || catOf(i) === sub));
 
@@ -212,7 +221,7 @@ function loadNews(){
         '<span>হালনাগাদ: ' + (data.last_updated ? timeAgo(data.last_updated) : '—') + '</span>' +
         '<span>মোট ' + items.length + 'টি খবর</span>';
 
-      if(items.length === 0 && category !== 'বাংলাদেশ'){
+      if(items.length === 0){
         main.innerHTML = '<div id="empty">এখনও কোনো মিলে যাওয়া খবর পাওয়া যায়নি। কনফিগারেশনে কীওয়ার্ড ঠিক আছে কিনা দেখুন।</div>';
         return;
       }
@@ -242,7 +251,6 @@ function loadNews(){
           '</article>';
       });
       main.innerHTML = html;
-      if(category === 'বাংলাদেশ') loadOverview(main);
     })
     .catch(err => {
       document.getElementById('main').innerHTML = '<div id="empty">ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না। সংযোগ চালু করে আবার চেষ্টা করুন।</div>';
@@ -339,5 +347,17 @@ document.addEventListener('visibilitychange', () => {
 })();
 </script>
 
+<script>
+(() => {
+  const root = document.documentElement, btn = document.getElementById('theme-btn');
+  const label = () => btn.textContent = root.dataset.theme === 'dark' ? '☀️ লাইট মোড' : '🌙 ডার্ক মোড';
+  btn.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try{ localStorage.setItem('theme', root.dataset.theme); }catch(e){}
+    label();
+  });
+  label();
+})();
+</script>
 </body>
 </html>

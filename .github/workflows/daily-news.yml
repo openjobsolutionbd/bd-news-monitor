@@ -2,16 +2,20 @@ name: Daily News Fetch
 
 on:
   schedule:
-    # প্রতি ঘণ্টায় একবার (মিনিট ০-এ); GitHub schedule দেরি বা বাদ পড়তে পারে।
-    - cron: "0 * * * *"
+    # বাংলাদেশ সময় রাত ১২:০৭, ভোর ৬:০৭, দুপুর ১২:০৭, সন্ধ্যা ৬:০৭
+    - cron: "7 0,6,12,18 * * *"
   workflow_dispatch: {}
 
 permissions:
   contents: write
 
+concurrency:
+  group: daily-news
+
 jobs:
   fetch:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: রিপো চেকআউট
         uses: actions/checkout@v4
@@ -28,6 +32,8 @@ jobs:
         run: python -m unittest discover -s tests -v
 
       - name: নিউজ ফেচ করা
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python fetch_news.py
 
       - name: পরিবর্তন কমিট করা
@@ -36,4 +42,5 @@ jobs:
           git config user.email "news-bot@users.noreply.github.com"
           git add public/news.json
           git diff --cached --quiet && echo "নতুন কিছু নেই" || git commit -m "chore: news update $(date -u +%Y-%m-%d)"
+          git pull --rebase
           git push

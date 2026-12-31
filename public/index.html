@@ -155,6 +155,10 @@
     padding:3rem 1rem;
     font-size:0.9rem;
   }
+  #tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin:1rem 1rem 0;}
+  #tabs button{font:inherit;min-height:40px;padding:.3rem 1rem;border:1px solid var(--stamp);border-radius:20px;background:transparent;color:var(--stamp);}
+  #tabs button.on{background:var(--stamp);color:#fff;}
+  .summary{font-size:.95rem;line-height:1.75;margin:0 0 .6rem;}
   footer{
     text-align:center;
     font-size:0.72rem;
@@ -199,6 +203,7 @@
 </header>
 
 <div id="meta"></div>
+<nav id="tabs"></nav>
 
 <main id="main">
   <div id="loading">খবর লোড হচ্ছে…</div>
@@ -217,11 +222,11 @@
 <script>
 function timeAgo(iso){
   const d = new Date(iso);
-  return d.toLocaleString('bn-BD', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+  return d.toLocaleString('bn-BD', { timeZone:'Asia/Dhaka', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
 }
 function dayLabel(iso){
   const d = new Date(iso);
-  return d.toLocaleDateString('bn-BD', { weekday:'long', day:'numeric', month:'long' });
+  return d.toLocaleDateString('bn-BD', { timeZone:'Asia/Dhaka', weekday:'long', day:'numeric', month:'long' });
 }
 function escapeHtml(str){
   const div = document.createElement('div');
@@ -272,13 +277,22 @@ function highlight(title, keywords){
 // প্রতি ১ ঘণ্টা পর পর নতুন খবর অটো-লোড করার ইন্টারভাল (মিলিসেকেন্ডে)
 const NEWS_REFRESH_INTERVAL_MS = 60 * 60 * 1000;
 
+let category = 'সব';
+document.getElementById('tabs').addEventListener('click', e => {
+  if(e.target.dataset.c){ category = e.target.dataset.c; loadNews(); }
+});
+
 function loadNews(){
   fetch('./news.json?_=' + Date.now())
     .then(r => r.json())
     .then(data => {
       const main = document.getElementById('main');
       const meta = document.getElementById('meta');
-      const items = data.items || [];
+      const all = data.items || [];
+      const catOf = i => i.category || 'প্রযুক্তি';
+      document.getElementById('tabs').innerHTML = ['সব','AI','রিসার্চ','প্রযুক্তি']
+        .map(c => '<button type="button" data-c="' + c + '"' + (c === category ? ' class="on"' : '') + '>' + c + '</button>').join('');
+      const items = all.filter(i => category === 'সব' || catOf(i) === category);
 
       meta.innerHTML =
         '<span>হালনাগাদ: ' + (data.last_updated ? timeAgo(data.last_updated) : '—') + '</span>' +
@@ -297,7 +311,9 @@ function loadNews(){
           html += '<div class="day-heading">' + day + '</div>';
           lastDay = day;
         }
-        const tagRow = item.matched_by === 'বিভাগ'
+        const tagRow = item.summary_bn
+          ? '<span class="kw kw-section">' + escapeHtml(catOf(item)) + '</span>'
+          : item.matched_by === 'বিভাগ'
           ? '<span class="kw kw-section">প্রযুক্তি বিভাগ</span>'
           : item.matched_keywords.map(k => '<span class="kw">' + escapeHtml(k) + '</span>').join('');
         const safeSource = escapeHtml(item.source);
@@ -306,7 +322,8 @@ function loadNews(){
         const sourceLabel = safeSource + (alsoFrom.length ? ' <span class="also-from">+' + alsoFrom.length + ' (' + alsoFrom.join(', ') + ')</span>' : '');
         html += '<article class="clip">' +
           '<div class="clip-top"><span class="source">' + sourceLabel + '</span><span>' + timeAgo(item.published) + '</span></div>' +
-          '<h2><a href="' + safeLink + '" target="_blank" rel="noopener">' + highlight(item.title, item.matched_keywords) + '</a></h2>' +
+          '<h2><a href="' + safeLink + '" target="_blank" rel="noopener">' + highlight(item.title_bn || item.title, item.matched_keywords) + '</a></h2>' +
+          (item.summary_bn ? '<p class="summary">' + escapeHtml(item.summary_bn) + '</p>' : '') +
           '<div class="kw-row">' + tagRow + '</div>' +
           '</article>';
       });

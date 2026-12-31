@@ -2,7 +2,7 @@
 // কেবল অ্যাপের স্থির ফাইল ক্যাশ হবে। news.json সবসময় নেটওয়ার্ক থেকে আসবে।
 
 const CACHE_PREFIX = 'khoborer-khata-shell-';
-const CACHE_VERSION = CACHE_PREFIX + 'v2';
+const CACHE_VERSION = CACHE_PREFIX + 'v3';
 const SCOPE_URL = new URL('./', self.registration.scope);
 
 const SHELL_ASSETS = [

@@ -14,7 +14,83 @@
     },
     {
       "name": "The Daily Star",
-      "url": "https://www.thedailystar.net/frontpage/rss.xml"
+      "url": "https://www.thedailystar.net/frontpage/rss.xml",
+      "translate": true,
+      "use_rules": true,
+      "category": "প্রযুক্তি",
+      "per_day": 3
+    },
+    {
+      "name": "MIT Technology Review",
+      "url": "https://www.technologyreview.com/topic/artificial-intelligence/feed",
+      "category": "AI",
+      "translate": true,
+      "ai_filter": false,
+      "per_day": 3
+    },
+    {
+      "name": "The Verge",
+      "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
+      "category": "AI",
+      "translate": true,
+      "ai_filter": false,
+      "per_day": 3
+    },
+    {
+      "name": "Ars Technica",
+      "url": "https://arstechnica.com/ai/feed/",
+      "category": "AI",
+      "translate": true,
+      "ai_filter": false,
+      "per_day": 3
+    },
+    {
+      "name": "The Guardian",
+      "url": "https://www.theguardian.com/technology/artificialintelligenceai/rss",
+      "category": "AI",
+      "translate": true,
+      "ai_filter": false,
+      "per_day": 3
+    },
+    {
+      "name": "BBC",
+      "url": "https://feeds.bbci.co.uk/news/technology/rss.xml",
+      "category": "AI",
+      "translate": true,
+      "ai_filter": true,
+      "per_day": 3
+    },
+    {
+      "name": "Wired",
+      "url": "https://www.wired.com/feed/tag/ai/latest/rss",
+      "category": "AI",
+      "translate": true,
+      "ai_filter": false,
+      "per_day": 3
+    },
+    {
+      "name": "Quanta Magazine",
+      "url": "https://www.quantamagazine.org/feed/",
+      "category": "AI",
+      "translate": true,
+      "ai_filter": true,
+      "per_day": 3
+    },
+    {
+      "name": "Nature",
+      "url": "https://www.nature.com/subjects/machine-learning.rss",
+      "category": "রিসার্চ",
+      "translate": true,
+      "ai_filter": false,
+      "per_day": 3
+    },
+    {
+      "name": "arXiv",
+      "url": "https://rss.arxiv.org/rss/cs.AI",
+      "category": "রিসার্চ",
+      "translate": true,
+      "ai_filter": false,
+      "per_day": 3
     }
   ],
   "_comment_tech_path_hints": "খবরের লিংকে (URL) এই অংশগুলোর কোনোটা থাকলে সেটি সরাসরি প্রযুক্তি বিভাগ হিসেবে ধরা হবে; কীওয়ার্ড লাগবে না।",
@@ -57,6 +133,6 @@
     "cloud computing",
     "data breach"
   ],
-  "max_items_per_run": 300,
+  "max_items_per_run": 600,
   "retain_days": 14
 }

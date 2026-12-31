@@ -94,6 +94,13 @@
   header .sub{font-size:.95rem;margin-top:.35rem;}
   #today{display:inline-block;margin-top:.8rem;padding:.2rem .9rem;border-radius:999px;background:rgba(255,255,255,.14);font-size:.8rem;}
   #tabs{box-shadow:var(--e2);}
+  /* ছোট হেডার */
+  header{padding:calc(.7rem + env(safe-area-inset-top)) .8rem 2.1rem;border-radius:0 0 22px 22px;}
+  .mark{display:none;}
+  header h1{font-size:1.4rem;}
+  header .sub{font-size:.82rem;margin-top:.1rem;}
+  #today{margin-top:.35rem;padding:.05rem .7rem;font-size:.75rem;}
+  .pwa-install-btn{margin-top:.4rem;}
 </style>
 </head>
 <body>
@@ -121,7 +128,7 @@
     <button id="pwa-dialog-confirm" class="pwa-dialog-confirm" type="button">ঠিক আছে</button>
   </div>
 </dialog>
-<footer>সংস্করণ ১.৬</footer>
+<footer>সংস্করণ ১.৭</footer>
 
 <script>
 function timeAgo(iso){

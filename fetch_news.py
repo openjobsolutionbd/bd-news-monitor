@@ -200,7 +200,7 @@ def fetch_feed_items(feed_conf, path_hints, keywords):
             if feed_conf.get("tech_filter"):
                 matched = bool(TECH_RE.search(text))
             if feed_conf.get("bd_ai"):
-                matched = bool(BD_AI_RE.search(text))
+                matched = bool(BD_AI_RE.search(text)) and bool(re.search(r"বাংলাদেশ|ঢাকা|Bangladesh|Dhaka", text))
             matched_by, hits = "বিভাগ", []
         else:
             matched, matched_by, hits = classify_entry(entry, path_hints, keywords, feed_conf.get("only_path_contains"))

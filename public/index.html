@@ -128,7 +128,7 @@
     <button id="pwa-dialog-confirm" class="pwa-dialog-confirm" type="button">ঠিক আছে</button>
   </div>
 </dialog>
-<footer>সংস্করণ ১.০১০</footer>
+<footer>সংস্করণ ১.০১১</footer>
 
 <script>
 function timeAgo(iso){
@@ -199,7 +199,7 @@ document.getElementById('tabs').addEventListener('click', e => {
 function loadOverview(main){
   fetch('./bd.json?_=' + Date.now()).then(r => r.json()).then(d => {
     if(category !== 'বাংলাদেশ' || document.getElementById('overview')) return;
-    main.insertAdjacentHTML('afterbegin', '<section id="overview"><div class="day-heading">' + escapeHtml(d.title) + ' (' + escapeHtml(d.updated) + ')</div>' +
+    main.insertAdjacentHTML('beforeend', '<section id="overview"><div class="day-heading">' + escapeHtml(d.title) + ' (' + escapeHtml(d.updated) + ')</div>' +
       d.items.map(i => '<article class="clip"><h2>' + escapeHtml(i.title) + '</h2><p class="summary">' + escapeHtml(i.text) + '</p><div class="kw-row">' +
         i.links.map(l => '<a class="kw" href="' + escapeHtml(l.url) + '" target="_blank" rel="noopener">' + escapeHtml(l.name) + '</a>').join('') +
         '</div></article>').join('') + '</section>');

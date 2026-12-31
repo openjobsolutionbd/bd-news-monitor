@@ -2,10 +2,11 @@
   "feeds": [
     {
       "name": "The Daily Star",
-      "url": "https://www.thedailystar.net/frontpage/rss.xml",
+      "url": "https://www.thedailystar.net/tech-startup/rss.xml",
       "category": "বাংলাদেশ",
       "translate": true,
-      "bd_ai": true,
+      "use_rules": true,
+      "only_path_contains": ["/news/technology/", "/tech-startup"],
       "per_day": 5,
       "days": 7
     },
@@ -14,7 +15,8 @@
       "url": "https://www.prothomalo.com/feed/",
       "category": "বাংলাদেশ",
       "translate": true,
-      "bd_ai": true,
+      "use_rules": true,
+      "only_path_contains": ["prothomalo.com/technology"],
       "per_day": 5,
       "days": 7
     },

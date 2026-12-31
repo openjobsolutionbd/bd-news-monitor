@@ -1,0 +1,9 @@
+name: tmp-probe
+on: {push: {branches: [tmp-feed-check]}}
+permissions: {contents: read}
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q feedparser && python probe.py

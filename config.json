@@ -1,6 +1,24 @@
 {
   "feeds": [
     {
+      "name": "The Daily Star",
+      "url": "https://www.thedailystar.net/frontpage/rss.xml",
+      "category": "বাংলাদেশ",
+      "translate": true,
+      "bd_ai": true,
+      "per_day": 5,
+      "days": 7
+    },
+    {
+      "name": "প্রথম আলো",
+      "url": "https://www.prothomalo.com/feed/",
+      "category": "বাংলাদেশ",
+      "translate": true,
+      "bd_ai": true,
+      "per_day": 5,
+      "days": 7
+    },
+    {
       "name": "Rest of World",
       "url": "https://restofworld.org/feed/latest",
       "category": "প্রযুক্তি",
@@ -14,9 +32,9 @@
       "url": "https://futurestartup.com/feed/",
       "category": "বাংলাদেশ",
       "translate": true,
-      "tech_filter": true,
       "per_day": 2,
-      "days": 7
+      "days": 7,
+      "bd_ai": true
     },
     {
       "name": "Simon Willison",

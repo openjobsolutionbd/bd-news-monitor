@@ -1,0 +1,36 @@
+{
+ "title": "বাংলাদেশে AI কোন দিকে যাচ্ছে",
+ "updated": "৩১ ডিসেম্বর ২০২৬",
+ "items": [
+  {
+   "title": "সরকার নিজস্ব (sovereign) AI-এর ঘোষণা দিয়েছে",
+   "text": "অক্টোবরে প্রধানমন্ত্রীর উপদেষ্টা রেহান আসিফ আসাদ বলেন, ১২ মাসের মধ্যে দেশের নিজস্ব AI থাকবে এবং প্রয়োজনীয় চিপ নিশ্চিত করা হয়েছে। এটি ঘোষণা, এখনো বাস্তবায়িত নয়।",
+   "links": [
+    {
+     "name": "The Business Standard",
+     "url": "https://www.tbsnews.net/foreign-policy/bangladesh-aims-put-ai-heart-tech-diplomacy-public-services-1566916"
+    }
+   ]
+  },
+  {
+   "title": "বাংলা ভাষা-মডেল ও দক্ষতা উন্নয়ন",
+   "text": "১৬ ডিসেম্বরের খবর অনুযায়ী সরকার বাংলা লার্জ ল্যাঙ্গুয়েজ মডেল, নীতিকাঠামো ও দক্ষতা উন্নয়নের উদ্যোগের কথা জানিয়েছে।",
+   "links": [
+    {
+     "name": "BSS / TBS",
+     "url": "https://www.tbsnews.net/bangladesh/bangladesh-seeks-equitable-access-inclusive-global-ai-governance-1634816"
+    }
+   ]
+  },
+  {
+   "title": "বাধা: কম্পিউটিং শক্তি ও শিক্ষা",
+   "text": "একটি মতামত-নিবন্ধ UNESCO–UNDP–EU-এর মূল্যায়ন উদ্ধৃত করে বলছে, দেশে GPU-র অভাব আছে এবং AI নৈতিকতার পাঠ প্রায় নেই। জাতীয় AI নীতি ২০২৬–২০৩০ তখন খসড়া পর্যায়ে ছিল (এপ্রিল ২০২৬)।",
+   "links": [
+    {
+     "name": "The Business Standard (মতামত)",
+     "url": "https://www.tbsnews.net/thoughts/bangladesh-building-digital-economy-floor-giving-way-1431946"
+    }
+   ]
+  }
+ ]
+}

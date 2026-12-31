@@ -7,7 +7,7 @@
 
 <!-- PWA: ম্যানিফেস্ট ও থিম -->
 <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#A5342A">
+<meta name="theme-color" content="#006B3F">
 <meta name="description" content="নির্বাচিত পত্রিকা থেকে বেছে আনা প্রযুক্তির খবর">
 
 <!-- আইকন -->
@@ -22,189 +22,63 @@
 
 <link rel="stylesheet" href="./fonts.css">
 <style>
-  :root{
-    --paper: #ECE4D3;
-    --card: #FBF8F0;
-    --ink: #221E1A;
-    --ink-muted: #6E6459;
-    --rule: #C9BEA4;
-    --red: #A5342A;
-    --stamp: #3A5A48;
-  }
+  @font-face{font-family:'Tinos';src:url('./fonts/tinos-105-400.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-024F,U+2000-206F;}
+  @font-face{font-family:'Tinos';src:url('./fonts/tinos-105-700.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0000-024F,U+2000-206F;}
+  :root{--bg:#f5f1eb;--surface:#fcfaf5;--ink:#000;--primary:#006B3F;--on-accent:#fcfaf5;--tint:#e8f5ee;--red:var(--primary);--card:var(--surface);--rule:#ddd5c4;--ink-muted:#000;
+    --e1:0 1px 2px rgba(0,0,0,.14),0 2px 8px rgba(0,0,0,.08);--e2:0 3px 8px rgba(0,0,0,.14),0 10px 26px rgba(0,0,0,.10);}
   *{box-sizing:border-box;}
-  body{
-    margin:0;
-    background:
-      radial-gradient(ellipse at top left, rgba(255,255,255,0.4), transparent 60%),
-      var(--paper);
-    color:var(--ink);
-    font-family:'Tiro Bangla', serif;
-    -webkit-font-smoothing:antialiased;
-  }
-  header{
-    padding:2.2rem 1.25rem 1.4rem;
-    text-align:center;
-    border-bottom:3px double var(--ink);
-    margin:0 1rem;
-  }
-  header h1{
-    font-family:'Tiro Bangla', serif;
-    font-size:2.1rem;
-    margin:0.3rem 0 0.2rem;
-  }
-  header .sub{
-    font-size:0.85rem;
-    color:var(--ink-muted);
-  }
-  #meta{
-    max-width:640px;
-    margin:0.9rem auto 0;
-    padding:0 1.25rem;
-    font-size:0.78rem;
-    color:var(--ink-muted);
-    display:flex;
-    justify-content:space-between;
-    flex-wrap:wrap;
-    gap:0.4rem;
-  }
-  main{
-    max-width:640px;
-    margin:0 auto;
-    padding:1.2rem 1rem 4rem;
-  }
-  .day-heading{
-    font-family:'Tiro Bangla', serif;
-    font-size:1.05rem;
-    color:var(--stamp);
-    margin:2.1rem 0 0.9rem;
-    display:flex;
-    align-items:center;
-    gap:0.6rem;
-  }
-  .day-heading::after{
-    content:"";
-    flex:1;
-    height:1px;
-    background:var(--rule);
-  }
-  .clip{
-    background:var(--card);
-    border:1px solid var(--rule);
-    border-radius:2px;
-    padding:1rem 1.1rem 1rem;
-    margin-bottom:0.9rem;
-    box-shadow: 2px 3px 0 rgba(34,30,26,0.05);
-    position:relative;
-  }
-  .clip:nth-child(odd){ transform: rotate(-0.35deg); }
-  .clip:nth-child(even){ transform: rotate(0.3deg); }
-  .clip-top{
-    display:flex;
-    justify-content:space-between;
-    align-items:baseline;
-    gap:0.6rem;
-    margin-bottom:0.35rem;
-    font-size:0.72rem;
-    color:var(--ink-muted);
-  }
-  .source{
-    font-weight:600;
-    color:var(--stamp);
-    border:1px solid var(--stamp);
-    border-radius:3px;
-    padding:0.05rem 0.45rem;
-    white-space:nowrap;
-  }
-  .clip h2{
-    font-family:'Tiro Bangla', serif;
-    font-weight:400;
-    font-size:1.15rem;
-    line-height:1.5;
-    margin:0.15rem 0 0.55rem;
-  }
-  .clip h2 a{ color:var(--ink); text-decoration:none; }
-  .clip h2 a:hover{ text-decoration:underline; }
-  mark{
-    background:transparent;
-    color:var(--red);
-    font-weight:600;
-    text-decoration: underline wavy var(--red);
-    text-underline-offset:3px;
-    text-decoration-thickness: 1.5px;
-  }
-  .kw-row{ display:flex; flex-wrap:wrap; gap:0.4rem; }
-  .kw{
-    font-size:0.68rem;
-    color:var(--red);
-    border:1px solid var(--red);
-    border-radius:10px;
-    padding:0.05rem 0.55rem;
-  }
-  .kw-section{
-    color:var(--stamp);
-    border-color:var(--stamp);
-  }
-  .also-from{
-    font-weight:400;
-    color:var(--ink-muted);
-    font-size:0.68rem;
-  }
-  #empty, #loading{
-    text-align:center;
-    color:var(--ink-muted);
-    padding:3rem 1rem;
-    font-size:0.9rem;
-  }
-  #tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin:1rem 1rem 0;}
-  #tabs button{font:inherit;min-height:40px;padding:.3rem 1rem;border:1px solid var(--stamp);border-radius:20px;background:transparent;color:var(--stamp);}
-  #tabs button.on{background:var(--stamp);color:#fff;}
-  .summary{font-size:.95rem;line-height:1.75;margin:0 0 .6rem;}
-  a.kw{text-decoration:none;font-size:.8rem;padding:.25rem .7rem;}
-  footer{
-    text-align:center;
-    font-size:0.72rem;
-    color:var(--ink-muted);
-    padding-bottom:2rem;
-  }
-
-  .pwa-install-btn{
-    display:block; margin:1rem auto 0; min-height:44px; padding:.65rem 1.2rem;
-    border:1px solid var(--red); border-radius:6px; background:var(--red);
-    color:#fff; font:inherit; font-size:.9rem; cursor:pointer;
-  }
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Tinos','Tiro Bangla',serif;-webkit-font-smoothing:antialiased;}
+  header{background:var(--primary);color:var(--on-accent);text-align:center;padding:1.6rem 1rem 3rem;border-radius:0 0 28px 28px;}
+  header h1{margin:0 0 .2rem;font-size:1.9rem;font-weight:400;}
+  header .sub{font-size:.9rem;}
+  nav{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;}
+  nav button{font:inherit;min-height:44px;border:0;border-radius:999px;padding:.3rem 1.1rem;cursor:pointer;background:transparent;color:var(--ink);}
+  nav button.on{background:var(--primary);color:var(--on-accent);}
+  nav button:active{transform:translateY(1px);box-shadow:none;}
+  button:focus-visible,a:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+  #tabs{max-width:420px;margin:-1.7rem auto 0;width:calc(100% - 2rem);background:var(--surface);border-radius:999px;box-shadow:var(--e2);padding:.35rem;position:relative;}
+  #subtabs{margin:.9rem 1rem 0;}
+  #subtabs:empty{display:none;}
+  #subtabs button{background:var(--tint);}
+  #subtabs button.on{background:var(--primary);}
+  #meta{max-width:640px;margin:.9rem auto 0;padding:0 1.25rem;font-size:.8rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.4rem;}
+  main{max-width:640px;margin:0 auto;padding:.6rem 1rem 4rem;}
+  .day-heading{font-size:1.05rem;font-weight:700;color:var(--primary);margin:1.6rem 0 .7rem;}
+  .clip{background:var(--surface);border-radius:18px;box-shadow:var(--e1);padding:1rem 1.1rem;margin-bottom:.8rem;}
+  .clip-top{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-bottom:.5rem;font-size:.75rem;}
+  .source,.kw{background:var(--tint);color:var(--ink);border-radius:999px;font-size:.75rem;padding:.15rem .7rem;}
+  .clip h2{font-size:1.15rem;font-weight:700;line-height:1.5;margin:0 0 .5rem;}
+  .clip h2 a{color:var(--ink);text-decoration:none;}
+  .summary{font-size:.98rem;line-height:1.8;margin:0 0 .7rem;}
+  .kw-row{display:flex;flex-wrap:wrap;gap:.4rem;}
+  a.kw{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--primary);}
+  mark{background:var(--tint);color:var(--primary);}
+  .also-from{font-size:.75rem;font-weight:400;}
+  #empty,#loading{text-align:center;padding:3rem 1rem;}
+  footer{text-align:center;font-size:.75rem;padding-bottom:2rem;}
+  .pwa-install-btn{display:block;margin:.8rem auto 0;min-height:44px;padding:.5rem 1.2rem;border:0;border-radius:999px;background:var(--surface);color:var(--primary);font:inherit;cursor:pointer;}
   .pwa-install-btn[hidden]{display:none}
-  .pwa-install-dialog{
-    width:min(92vw,420px); margin:auto; padding:1.4rem; border:1px solid var(--rule);
-    border-radius:10px; background:var(--card); color:var(--ink); font:inherit;
-  }
-  .pwa-install-dialog::backdrop{background:rgba(20,16,12,.58)}
-  .pwa-install-dialog h2{font-size:1.2rem;margin:0 2rem .7rem 0}
-  .pwa-install-dialog p{font-size:.9rem;line-height:1.65;color:var(--ink-muted);margin:.5rem 0 1rem}
+  .pwa-install-dialog{width:min(92vw,420px);margin:auto;padding:1.4rem;border:0;border-radius:20px;background:var(--surface);color:var(--ink);box-shadow:var(--e2);font:inherit;}
+  .pwa-install-dialog::backdrop{background:rgba(0,0,0,.55)}
   .pwa-dialog-actions{display:flex;justify-content:flex-end;gap:.6rem;flex-wrap:wrap}
-  .pwa-dialog-actions button{font:inherit;min-height:42px;padding:.5rem 1rem;border-radius:6px;cursor:pointer}
-  .pwa-dialog-close{border:1px solid var(--rule);background:transparent;color:var(--ink)}
-  .pwa-dialog-confirm{border:1px solid var(--red);background:var(--red);color:#fff}
-  @supports(padding:env(safe-area-inset-top)){
-    body{
-      padding-top:env(safe-area-inset-top);
-      padding-bottom:env(safe-area-inset-bottom);
-      padding-left:env(safe-area-inset-left);
-      padding-right:env(safe-area-inset-right);
-    }
-  }
-
+  .pwa-dialog-actions button{font:inherit;min-height:44px;padding:.5rem 1.1rem;border:0;border-radius:999px;cursor:pointer;background:var(--tint);color:var(--ink)}
+  .pwa-dialog-actions .pwa-dialog-confirm{background:var(--primary);color:var(--on-accent)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+  body{padding-bottom:env(safe-area-inset-bottom);}
+  header{padding-top:calc(1.6rem + env(safe-area-inset-top));}
 </style>
 </head>
 <body>
 
 <header>
   <h1>খবরের খাতা</h1>
-  <div class="sub">নির্বাচিত বিদেশি উৎস থেকে প্রযুক্তির খবর</div>
+  <div class="sub">বাংলাদেশ ও বিশ্বের AI এবং প্রযুক্তি</div>
   <button id="pwa-install-btn" class="pwa-install-btn" type="button" hidden>📲 অ্যাপ ইনস্টল করুন</button>
 </header>
 
 <div id="meta"></div>
 <nav id="tabs"></nav>
+<nav id="subtabs"></nav>
 
 <main id="main">
   <div id="loading">খবর লোড হচ্ছে…</div>
@@ -278,10 +152,27 @@ function highlight(title, keywords){
 // প্রতি ১ ঘণ্টা পর পর নতুন খবর অটো-লোড করার ইন্টারভাল (মিলিসেকেন্ডে)
 const NEWS_REFRESH_INTERVAL_MS = 60 * 60 * 1000;
 
-let category = 'সব';
+let category = 'বাংলাদেশ';
+let sub = 'সব';
+function chips(list, active){
+  return list.map(c => '<button type="button" data-c="' + c + '"' + (c === active ? ' class="on"' : '') + '>' + c + '</button>').join('');
+}
 document.getElementById('tabs').addEventListener('click', e => {
   if(e.target.dataset.c){ category = e.target.dataset.c; loadNews(); }
 });
+document.getElementById('subtabs').addEventListener('click', e => {
+  if(e.target.dataset.c){ sub = e.target.dataset.c; loadNews(); }
+});
+
+function loadOverview(main){
+  fetch('./bd.json?_=' + Date.now()).then(r => r.json()).then(d => {
+    if(category !== 'বাংলাদেশ' || document.getElementById('overview')) return;
+    main.insertAdjacentHTML('afterbegin', '<section id="overview"><div class="day-heading">' + escapeHtml(d.title) + ' (' + escapeHtml(d.updated) + ')</div>' +
+      d.items.map(i => '<article class="clip"><h2>' + escapeHtml(i.title) + '</h2><p class="summary">' + escapeHtml(i.text) + '</p><div class="kw-row">' +
+        i.links.map(l => '<a class="kw" href="' + escapeHtml(l.url) + '" target="_blank" rel="noopener">' + escapeHtml(l.name) + '</a>').join('') +
+        '</div></article>').join('') + '</section>');
+  }).catch(() => {});
+}
 
 function loadWeekly(main){
   fetch('./weekly.json?_=' + Date.now())
@@ -311,16 +202,17 @@ function loadNews(){
       const meta = document.getElementById('meta');
       const all = data.items || [];
       const catOf = i => i.category || 'প্রযুক্তি';
-      document.getElementById('tabs').innerHTML = ['সব','নিজে বানাও','AI','প্রযুক্তি','বাংলাদেশ','সাপ্তাহিক']
-        .map(c => '<button type="button" data-c="' + c + '"' + (c === category ? ' class="on"' : '') + '>' + c + '</button>').join('');
-      if(category === 'সাপ্তাহিক'){ loadWeekly(main); return; }
-      const items = all.filter(i => category === 'সব' || catOf(i) === category);
+      document.getElementById('tabs').innerHTML = chips(['বাংলাদেশ','বিশ্ব','সাপ্তাহিক'], category);
+      document.getElementById('subtabs').innerHTML = category === 'বিশ্ব' ? chips(['সব','নিজে বানাও','AI','প্রযুক্তি'], sub) : '';
+      if(category === 'সাপ্তাহিক'){ meta.innerHTML = ''; loadWeekly(main); return; }
+      const items = all.filter(i => category === 'বাংলাদেশ' ? catOf(i) === category
+        : catOf(i) !== 'বাংলাদেশ' && (sub === 'সব' || catOf(i) === sub));
 
       meta.innerHTML =
         '<span>হালনাগাদ: ' + (data.last_updated ? timeAgo(data.last_updated) : '—') + '</span>' +
         '<span>মোট ' + items.length + 'টি খবর</span>';
 
-      if(items.length === 0){
+      if(items.length === 0 && category !== 'বাংলাদেশ'){
         main.innerHTML = '<div id="empty">এখনও কোনো মিলে যাওয়া খবর পাওয়া যায়নি। কনফিগারেশনে কীওয়ার্ড ঠিক আছে কিনা দেখুন।</div>';
         return;
       }
@@ -350,6 +242,7 @@ function loadNews(){
           '</article>';
       });
       main.innerHTML = html;
+      if(category === 'বাংলাদেশ') loadOverview(main);
     })
     .catch(err => {
       document.getElementById('main').innerHTML = '<div id="empty">ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না। সংযোগ চালু করে আবার চেষ্টা করুন।</div>';

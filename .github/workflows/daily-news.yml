@@ -40,7 +40,7 @@ jobs:
         run: |
           git config user.name "news-bot"
           git config user.email "news-bot@users.noreply.github.com"
-          git add public/news.json
+          git add public/news.json dropped_news.json
           git diff --cached --quiet && echo "নতুন কিছু নেই" || git commit -m "chore: news update $(date -u +%Y-%m-%d)"
           git pull --rebase
           git push

@@ -147,6 +147,11 @@
       "per_day": 3
     }
   ],
+  "_comment_unwanted_news": "এই ধরনের খবর অ্যাপে আসবে না। AI (Gemini) পড়ে ঠিক করে। বাদ পড়া খবর dropped_news.json-এ থাকে।",
+  "unwanted_news": [
+    "Light trivia or celebratory items with no useful information for the reader, e.g. a Google Doodle for New Year's Eve",
+    "Film, TV and entertainment news (reviews, actor or director interviews), even when the topic is AI"
+  ],
   "_comment_tech_path_hints": "খবরের লিংকে (URL) এই অংশগুলোর কোনোটা থাকলে সেটি সরাসরি প্রযুক্তি বিভাগ হিসেবে ধরা হবে; কীওয়ার্ড লাগবে না।",
   "tech_path_hints": [
     "/technology",

@@ -1,26 +1,6 @@
 {
   "feeds": [
     {
-      "name": "প্রথম আলো",
-      "url": "https://www.prothomalo.com/feed/",
-      "_comment_only_path_contains": "এই ফিডের বেলায় শুধু নিচের ৫টা সেকশন লিংকের খবরই রাখা হবে; প্রথম আলোর অন্য কোনো বিভাগের খবর (এমনকি কীওয়ার্ড মিললেও) বাদ যাবে।",
-      "only_path_contains": [
-        "/technology/science",
-        "/technology/cyberworld",
-        "/technology/artificial-intelligence",
-        "/technology/freelancing",
-        "/technology/advice"
-      ]
-    },
-    {
-      "name": "The Daily Star",
-      "url": "https://www.thedailystar.net/frontpage/rss.xml",
-      "translate": true,
-      "use_rules": true,
-      "category": "প্রযুক্তি",
-      "per_day": 3
-    },
-    {
       "name": "MIT Technology Review",
       "url": "https://www.technologyreview.com/topic/artificial-intelligence/feed",
       "category": "AI",
@@ -55,9 +35,9 @@
     {
       "name": "BBC",
       "url": "https://feeds.bbci.co.uk/news/technology/rss.xml",
-      "category": "AI",
+      "category": "প্রযুক্তি",
       "translate": true,
-      "ai_filter": true,
+      "ai_filter": false,
       "per_day": 3
     },
     {
@@ -74,7 +54,8 @@
       "category": "AI",
       "translate": true,
       "ai_filter": true,
-      "per_day": 3
+      "per_day": 3,
+      "days": 10
     },
     {
       "name": "Nature",
@@ -82,7 +63,8 @@
       "category": "রিসার্চ",
       "translate": true,
       "ai_filter": false,
-      "per_day": 3
+      "per_day": 3,
+      "days": 10
     },
     {
       "name": "arXiv",
@@ -90,6 +72,13 @@
       "category": "রিসার্চ",
       "translate": true,
       "ai_filter": false,
+      "per_day": 3
+    },
+    {
+      "name": "IEEE Spectrum",
+      "url": "https://spectrum.ieee.org/feeds/feed.rss",
+      "category": "প্রযুক্তি",
+      "translate": true,
       "per_day": 3
     }
   ],

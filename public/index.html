@@ -77,9 +77,13 @@
   header .pwa-install-btn{margin:0;min-height:36px;padding:.2rem .7rem;font-size:.75rem;background:var(--tint);white-space:nowrap;}
   header .pwa-install-btn[hidden]{display:none;}
   #tabs{display:flex;align-items:stretch;max-width:640px;margin:0 auto;position:relative;padding:0 .25rem;}
-  #chips{display:contents;}
+  #chips{display:flex;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;}
+  #chips::-webkit-scrollbar{display:none;}
+  .levels{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem .2rem;}
+  .levels button{font:inherit;font-size:.85rem;min-height:44px;padding:0 .8rem;border:1px solid var(--rule);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer;}
+  .levels button.on{background:var(--primary);color:var(--on-accent);border-color:var(--primary);}
   #tabs button{font:inherit;border:0;background:transparent;color:var(--ink);cursor:pointer;min-height:44px;}
-  #tabs #chips button{flex:1 1 auto;padding:0 .25rem;white-space:nowrap;font-size:.92rem;border-bottom:3px solid transparent;}
+  #tabs #chips button{flex:1 0 auto;padding:0 .55rem;white-space:nowrap;font-size:.92rem;border-bottom:3px solid transparent;}
   #tabs #chips button.on{color:var(--primary);font-weight:700;border-bottom-color:var(--primary);}
   #tabs #theme-btn{flex:0 0 44px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;}
   #tabs #subtabs button{font:inherit;border-radius:10px;}
@@ -116,7 +120,7 @@
     <button id="pwa-dialog-confirm" class="pwa-dialog-confirm" type="button">ঠিক আছে</button>
   </div>
 </dialog>
-<footer>সংস্করণ ১.০২০</footer>
+<footer>সংস্করণ ১.০২১</footer>
 
 <script>
 function timeAgo(iso){
@@ -221,6 +225,31 @@ document.addEventListener('click', e => { if(!e.target.closest('#tabs')) closeMe
 document.addEventListener('keydown', e => { if(e.key === 'Escape') closeMenu();
 });
 
+let level = 'সব';
+function loadEducation(main){
+  fetch('./education.json?_=' + Date.now()).then(r => r.ok ? r.json() : null).then(d => {
+    if(category !== 'শিক্ষা খবর') return;
+    if(!d || !d.items.length){ main.innerHTML = '<div id="empty">এখনও কোনো শিক্ষার খবর আসেনি।</div>'; return; }
+    const levels = ['সব','প্রাথমিক','মাধ্যমিক','উচ্চ মাধ্যমিক','জাতীয় বিশ্ববিদ্যালয়','বিশ্ববিদ্যালয় ও ভর্তি','অন্যান্য'];
+    const items = d.items.filter(i => i.link.startsWith('https://') && (level === 'সব' || i.level === level));
+    let day = '';
+    main.innerHTML = '<div class="levels">' + chips(levels, level) + '</div>' +
+      '<div class="note">হালনাগাদ: ' + timeAgo(d.last_updated) + ' · ' + items.length.toLocaleString('bn-BD') + 'টি খবর</div>' +
+      (items.map(i => {
+        const label = dayLabel(i.published), head = label !== day ? '<div class="day-heading">' + (day = label) + '</div>' : '';
+        return head + '<article class="clip"><div class="clip-top"><span class="source">' + escapeHtml(i.source) + '</span><span>' + timeAgo(i.published) +
+          '</span></div><h2><a href="' + escapeHtml(i.link) + '" target="_blank" rel="noopener">' + escapeHtml(i.title) + '</a></h2>' +
+          (i.summary ? '<p class="summary">' + escapeHtml(i.summary) + '</p>' : '') +
+          '<div class="kw-row"><span class="kw">' + escapeHtml(i.level) + '</span></div></article>';
+      }).join('') || '<div id="empty">এই বিভাগে এখন কোনো খবর নেই।</div>') +
+      (items.some(i => i.summary) ? '<p class="note">সারাংশ AI-এর লেখা। পুরোটা জানতে মূল খবর পড়ুন।</p>' : '');
+  }).catch(() => { main.innerHTML = '<div id="empty">লোড করা যায়নি।</div>'; });
+}
+document.getElementById('main').addEventListener('click', e => {
+  const b = e.target.closest('.levels button');
+  if(b){ level = b.dataset.c; loadEducation(e.currentTarget); }
+});
+
 function readList(){ try{ return JSON.parse(localStorage.getItem('read-editorials')) || []; }catch(e){ return []; } }
 function loadEditorial(main){
   fetch('./editorial.json?_=' + Date.now()).then(r => r.ok ? r.json() : null).then(d => {
@@ -283,9 +312,12 @@ function loadNews(){
       const meta = document.getElementById('meta');
       const all = data.items || [];
       const catOf = i => i.category || 'প্রযুক্তি';
-      document.getElementById('chips').innerHTML = chips(['টেকনোলজি নিউজ','সাপ্তাহিক','দেশের খবর','সম্পাদকীয়'], category);
+      document.getElementById('chips').innerHTML = chips(['টেকনোলজি নিউজ','শিক্ষা খবর','সাপ্তাহিক','দেশের খবর','সম্পাদকীয়'], category);
+      const on = document.querySelector('#chips .on'), strip = document.getElementById('chips');
+      if(on) strip.scrollLeft = Math.max(0, on.offsetLeft - strip.offsetLeft + on.offsetWidth - strip.clientWidth);
       const tech = category === 'টেকনোলজি নিউজ';
       document.getElementById('subtabs').innerHTML = tech ? chips(['বাংলাদেশ','আন্তর্জাতিক','নিজে বানাও'], region) : '';
+      if(category === 'শিক্ষা খবর'){ meta.innerHTML = ''; loadEducation(main); return; }
       if(category === 'সাপ্তাহিক'){ meta.innerHTML = ''; loadWeekly(main); return; }
       if(category === 'সম্পাদকীয়'){ meta.innerHTML = ''; loadEditorial(main); return; }
       if(category === 'দেশের খবর'){ meta.innerHTML = ''; loadPolitics(main); return; }

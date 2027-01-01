@@ -45,6 +45,12 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python politics.py
 
+      - name: শিক্ষা খবর
+        continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python education.py
+
       - name: সম্পাদকীয়
         continue-on-error: true
         run: python editorial.py
@@ -56,6 +62,7 @@ jobs:
           git add public/news.json dropped_news.json
           [ -f public/politics.json ] && git add public/politics.json
           [ -f public/editorial.json ] && git add public/editorial.json
+          [ -f public/education.json ] && git add public/education.json
           git diff --cached --quiet && echo "নতুন কিছু নেই" || git commit -m "chore: news update $(date -u +%Y-%m-%d)"
           git pull --rebase
           git push

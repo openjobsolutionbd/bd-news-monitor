@@ -19,6 +19,9 @@ jobs:
     steps:
       - name: রিপো চেকআউট
         uses: actions/checkout@v4
+        with:
+          # main-এ PR বাধ্যতামূলক; শুধু এই deploy key সরাসরি খবর জমা রাখতে পারে
+          ssh-key: ${{ secrets.NEWS_DEPLOY_KEY }}
 
       - name: পাইথন সেটআপ
         uses: actions/setup-python@v5

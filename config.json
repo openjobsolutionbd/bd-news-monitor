@@ -155,7 +155,8 @@
   "_comment_unwanted_news": "এই ধরনের খবর অ্যাপে আসবে না। AI (Gemini) পড়ে ঠিক করে। বাদ পড়া খবর dropped_news.json-এ থাকে।",
   "unwanted_news": [
     "Light trivia or celebratory items with no useful information for the reader, e.g. a Google Doodle for New Year's Eve",
-    "Film, TV and entertainment news (reviews, actor or director interviews), even when the topic is AI"
+    "Entertainment news (drama, cinema, film, TV, music, actors and actresses, reviews, interviews) and sports news. Keep it only if AI or technology is actually used in the event itself (e.g. a film made with AI); a film or show whose story is merely about AI is still unwanted",
+    "Astronomy and sky events: eclipses, stars, planets, meteor showers, sky charts (space technology such as satellites and rockets is not unwanted)"
   ],
   "_comment_tech_path_hints": "খবরের লিংকে (URL) এই অংশগুলোর কোনোটা থাকলে সেটি সরাসরি প্রযুক্তি বিভাগ হিসেবে ধরা হবে; কীওয়ার্ড লাগবে না।",
   "tech_path_hints": [

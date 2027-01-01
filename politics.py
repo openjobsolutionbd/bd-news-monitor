@@ -41,6 +41,11 @@ def allowed(url):
         return False
 
 
+def parse_sitemap_all(xml, since):
+    """প্রথম আলোর sitemap-এর সব বিভাগের খবর, কোনো সীমা ছাড়া।"""
+    return parse_sitemap(xml, "প্রথম আলো", since, limit=None)
+
+
 def parse_sitemap(xml, source, since, limit=100):
     items = []
     for u in ET.fromstring(xml).findall("s:url", NS):

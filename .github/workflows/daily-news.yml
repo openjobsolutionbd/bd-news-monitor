@@ -45,12 +45,17 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python politics.py
 
+      - name: সম্পাদকীয়
+        continue-on-error: true
+        run: python editorial.py
+
       - name: পরিবর্তন কমিট করা
         run: |
           git config user.name "news-bot"
           git config user.email "news-bot@users.noreply.github.com"
           git add public/news.json dropped_news.json
           [ -f public/politics.json ] && git add public/politics.json
+          [ -f public/editorial.json ] && git add public/editorial.json
           git diff --cached --quiet && echo "নতুন কিছু নেই" || git commit -m "chore: news update $(date -u +%Y-%m-%d)"
           git pull --rebase
           git push

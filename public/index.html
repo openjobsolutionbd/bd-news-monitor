@@ -116,7 +116,7 @@
     <button id="pwa-dialog-confirm" class="pwa-dialog-confirm" type="button">ঠিক আছে</button>
   </div>
 </dialog>
-<footer>সংস্করণ ১.০১৯</footer>
+<footer>সংস্করণ ১.০২০</footer>
 
 <script>
 function timeAgo(iso){
@@ -221,6 +221,30 @@ document.addEventListener('click', e => { if(!e.target.closest('#tabs')) closeMe
 document.addEventListener('keydown', e => { if(e.key === 'Escape') closeMenu();
 });
 
+function readList(){ try{ return JSON.parse(localStorage.getItem('read-editorials')) || []; }catch(e){ return []; } }
+function loadEditorial(main){
+  fetch('./editorial.json?_=' + Date.now()).then(r => r.ok ? r.json() : null).then(d => {
+    if(category !== 'সম্পাদকীয়') return;
+    if(!d || !d.items.length){ main.innerHTML = '<div id="empty">এখনও কোনো সম্পাদকীয় আসেনি।</div>'; return; }
+    const read = readList();
+    let day = '';
+    main.innerHTML = d.items.filter(i => i.link.startsWith('https://')).map(i => {
+      const label = dayLabel(i.published), head = label !== day ? '<div class="day-heading">' + (day = label) + '</div>' : '';
+      return head + '<article class="clip"><div class="clip-top"><span class="source">প্রথম আলো' + (read.includes(i.link) ? ' · ✓ পড়া হয়েছে' : '') +
+        '</span></div><h2><a class="editorial" href="' + escapeHtml(i.link) + '" target="_blank" rel="noopener">' + escapeHtml(i.title) + '</a></h2></article>';
+    }).join('');
+  }).catch(() => { main.innerHTML = '<div id="empty">লোড করা যায়নি।</div>'; });
+}
+document.getElementById('main').addEventListener('click', e => {
+  const a = e.target.closest('a.editorial');
+  if(!a) return;
+  const link = a.getAttribute('href'), read = readList();
+  if(!read.includes(link)){
+    try{ localStorage.setItem('read-editorials', JSON.stringify(read.concat(link).slice(-300))); }catch(err){}
+    a.closest('article').querySelector('.source').append(' · ✓ পড়া হয়েছে');
+  }
+});
+
 function loadOverview(main){
   fetch('./bd.json?_=' + Date.now()).then(r => r.json()).then(d => {
     if(category !== 'টেকনোলজি নিউজ' || region !== 'বাংলাদেশ' || document.getElementById('overview')) return;
@@ -259,10 +283,11 @@ function loadNews(){
       const meta = document.getElementById('meta');
       const all = data.items || [];
       const catOf = i => i.category || 'প্রযুক্তি';
-      document.getElementById('chips').innerHTML = chips(['টেকনোলজি নিউজ','সাপ্তাহিক','দেশের খবর'], category);
+      document.getElementById('chips').innerHTML = chips(['টেকনোলজি নিউজ','সাপ্তাহিক','দেশের খবর','সম্পাদকীয়'], category);
       const tech = category === 'টেকনোলজি নিউজ';
       document.getElementById('subtabs').innerHTML = tech ? chips(['বাংলাদেশ','আন্তর্জাতিক','নিজে বানাও'], region) : '';
       if(category === 'সাপ্তাহিক'){ meta.innerHTML = ''; loadWeekly(main); return; }
+      if(category === 'সম্পাদকীয়'){ meta.innerHTML = ''; loadEditorial(main); return; }
       if(category === 'দেশের খবর'){ meta.innerHTML = ''; loadPolitics(main); return; }
       // দিন ধরা হয় বাংলাদেশের সময়ে, অ্যাপে যেদিন এসেছে সেই তারিখ
       const dayOf = i => i.added ? i.added + 'T12:00:00+06:00' : i.published;

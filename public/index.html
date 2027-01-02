@@ -124,7 +124,7 @@
     <button id="pwa-dialog-confirm" class="pwa-dialog-confirm" type="button">ঠিক আছে</button>
   </div>
 </dialog>
-<footer>সংস্করণ ১.০২৩</footer>
+<footer>সংস্করণ ১.০২৪</footer>
 
 <script>
 function timeAgo(iso){
@@ -319,6 +319,18 @@ function verifyBox(link){
     ' (যাচাই: ' + escapeHtml(v.checked) + ')</div>';
 }
 
+// অচেনা সূত্রের এক লাইনের পরিচয়
+const SOURCE_INTRO = {
+  'BBC':'যুক্তরাজ্যের জাতীয় সম্প্রচারমাধ্যম', 'The Guardian':'যুক্তরাজ্যের দৈনিক পত্রিকা',
+  'The Verge':'যুক্তরাষ্ট্রের প্রযুক্তি সংবাদ সাইট', 'Ars Technica':'যুক্তরাষ্ট্রের প্রযুক্তি সংবাদ সাইট',
+  'Wired':'যুক্তরাষ্ট্রের প্রযুক্তি সাময়িকী', 'MIT Technology Review':'যুক্তরাষ্ট্রের এমআইটির প্রযুক্তি সাময়িকী',
+  'Rest of World':'উন্নয়নশীল দেশের প্রযুক্তি নিয়ে অনলাইন সাময়িকী', 'The Daily Star':'বাংলাদেশের ইংরেজি দৈনিক',
+  'Future Startup':'বাংলাদেশের স্টার্টআপ বিষয়ক প্রকাশনা', 'Simon Willison':'একজন প্রোগ্রামারের ব্যক্তিগত ব্লগ',
+  'OpenAI':'চ্যাটজিপিটির নির্মাতার নিজস্ব ঘোষণা', 'Google AI':'গুগলের নিজস্ব ব্লগ',
+  'Replit':'অ্যাপ বানানোর সেবার নিজস্ব ব্লগ', 'Zapier':'কাজ স্বয়ংক্রিয় করার সেবার নিজস্ব ব্লগ',
+  'One Useful Thing':'অধ্যাপক ইথান মলিকের ব্লগ'
+};
+
 function loadNews(){
   Promise.all([
     fetch('./news.json?_=' + Date.now()).then(r => r.json()),
@@ -377,7 +389,7 @@ function loadNews(){
           '<h2><a href="' + safeLink + '" target="_blank" rel="noopener">' + highlight(item.title_bn || item.title, item.matched_keywords) + '</a></h2>' +
           (item.summary_bn ? '<p class="summary">' + escapeHtml(item.summary_bn) + '</p>' : '') +
           verifyBox(item.link) +
-          '<p class="src-line">সূত্র: <a href="' + safeLink + '" target="_blank" rel="noopener">' + safeSource + '</a></p>' +
+          '<p class="src-line">সূত্র: <a href="' + safeLink + '" target="_blank" rel="noopener">' + safeSource + '</a>' + (SOURCE_INTRO[item.source] ? ' (' + SOURCE_INTRO[item.source] + ')' : '') + '</p>' +
           '<div class="kw-row">' + tagRow + '</div>' +
           '</article>';
       });

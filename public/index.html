@@ -160,7 +160,7 @@
     <button id="pwa-dialog-confirm" class="pwa-dialog-confirm" type="button">ঠিক আছে</button>
   </div>
 </dialog>
-<footer>সংস্করণ ১.০৩৮</footer>
+<footer>সংস্করণ ১.০৩৯</footer>
 
 <script>
 function timeAgo(iso){
@@ -469,14 +469,14 @@ function loadNews(){
         const alsoFrom = (item.also_from || []).map(escapeHtml);
         const sourceLabel = safeSource + (alsoFrom.length ? ' <span class="also-from">+' + alsoFrom.length + ' (' + alsoFrom.join(', ') + ')</span>' : '');
         html += '<article class="clip">' +
-          '<div class="clip-top"><span class="source">' + sourceLabel + '</span><span>' + timeAgo(item.published) + '</span></div>' +
+          '<div class="clip-top"><span>' + (item.summary_bn ? tagRow + ' ' : '') + '<span class="source">' + sourceLabel + '</span></span><span>' + timeAgo(item.published) + '</span></div>' +
           '<h2><a href="' + safeLink + '" target="_blank" rel="noopener">' + highlight(item.title_bn || item.title, item.matched_keywords) + '</a></h2>' +
           (item.summary_bn ? '<p class="summary">' + escapeHtml(item.summary_bn) + '</p>' : '') +
           verifyBox(item.link) +
           realBox(item.link) +
           critiqueBox(item) +
-          '<p class="src-line">সূত্র: <a href="' + safeLink + '" target="_blank" rel="noopener">' + safeSource + '</a>' + (SOURCE_INTRO[item.source] ? ' (' + SOURCE_INTRO[item.source] + ')' : '') + '</p>' +
-          '<div class="kw-row">' + tagRow + '</div>' +
+          (SOURCE_INTRO[item.source] ? '<p class="src-line">সূত্র: <a href="' + safeLink + '" target="_blank" rel="noopener">' + safeSource + '</a> (' + SOURCE_INTRO[item.source] + ')</p>' : '') +
+          (item.summary_bn ? '' : '<div class="kw-row">' + tagRow + '</div>') +
           '</article>';
       });
       main.innerHTML = html;

@@ -65,6 +65,10 @@ Cloudflare Pages → public/ ফোল্ডার প্রকাশ করে
 | `public/weekly.json` | হাতে | `weeks[]` → `label, items[]` (`section, title, text, links[{name,url}]`)। নতুন সপ্তাহ সবার ওপরে |
 | `public/bd.json` | হাতে | `title, updated, items[]` (`title, text, links[]`) — "বাংলাদেশে AI কোন দিকে" |
 
+### যাচাই (public/verify.json, হাতে লেখা)
+
+`items` → খবরের লিংক → `level` (`ok`/`partial`/`wrong`), `note`, `checked`, `sources[{name,url}]`। তালিকায় না থাকলে অ্যাপ "যাচাই হয়নি" দেখায়। মালিক বললে তবেই যাচাই; মূল বক্তব্য বা ঘোষণা নিজে পড়ে মিলিয়ে লিখবেন, না পেলে কিছু যোগ করবেন না। "বলেছেন" আর "কথাটি সত্য" আলাদা।
+
 ## ৭. অ্যাপের পর্দা (public/index.html, বাড়তি লাইব্রেরি ছাড়া)
 
 - **টেকনোলজি নিউজ** (ড্রপডাউন): বাংলাদেশ (`category` = বাংলাদেশ, নিচে bd.json), আন্তর্জাতিক (`AI`, `প্রযুক্তি`), নিজে বানাও।

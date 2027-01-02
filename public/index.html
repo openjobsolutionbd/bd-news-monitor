@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.dataset.theme='dark';}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Tech News</title>
+<title>My News</title>
 
 <!-- PWA: ম্যানিফেস্ট ও থিম -->
 <link rel="manifest" href="./manifest.json">
@@ -19,7 +19,7 @@
 <!-- iOS-এ হোম-স্ক্রিনে যোগ করার জন্য প্রয়োজনীয় মেটা ট্যাগ -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Tech News">
+<meta name="apple-mobile-web-app-title" content="My News">
 
 <link rel="stylesheet" href="./fonts.css">
 <style>
@@ -106,7 +106,7 @@
 
 <div id="top">
 <header>
-  <h1>Tech News</h1>
+  <h1>My News</h1>
   <div id="today"></div>
   <button id="pwa-install-btn" class="pwa-install-btn" type="button" hidden>ইনস্টল</button>
 </header>
@@ -120,14 +120,14 @@
 </main>
 
 <dialog id="pwa-install-dialog" class="pwa-install-dialog" aria-labelledby="pwa-dialog-title">
-  <h2 id="pwa-dialog-title">Tech News ইনস্টল করুন</h2>
+  <h2 id="pwa-dialog-title">My News ইনস্টল করুন</h2>
   <p id="pwa-install-note">অ্যাপটি হোম স্ক্রিনে যোগ করতে ব্রাউজারের নির্দেশনা অনুসরণ করুন।</p>
   <div class="pwa-dialog-actions">
     <button id="pwa-dialog-close" class="pwa-dialog-close" type="button">বন্ধ করুন</button>
     <button id="pwa-dialog-confirm" class="pwa-dialog-confirm" type="button">ঠিক আছে</button>
   </div>
 </dialog>
-<footer>সংস্করণ ১.০২৬</footer>
+<footer>সংস্করণ ১.০২৮</footer>
 
 <script>
 function timeAgo(iso){
@@ -435,6 +435,18 @@ function loadNews(){
     });
 }
 
+// নতুন সংস্করণ বের হলে খোলা অ্যাপ নিজে থেকে নতুন করে খুলবে
+function checkVersion(){
+  fetch('./index.html?_=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
+    const latest = new DOMParser().parseFromString(t, 'text/html').querySelector('footer');
+    const mine = document.querySelector('footer');
+    if(latest && mine && latest.textContent.trim() !== mine.textContent.trim()) location.reload();
+  }).catch(() => {});
+}
+checkVersion();
+setInterval(checkVersion, NEWS_REFRESH_INTERVAL_MS);
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') checkVersion(); });
+
 loadNews();
 setInterval(loadNews, NEWS_REFRESH_INTERVAL_MS);
 
@@ -453,7 +465,7 @@ document.addEventListener('visibilitychange', () => {
   // sw.js নিজেই সেটা নিশ্চিত করে।
   if('serviceWorker' in navigator){
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(err => {
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(err => {
         console.warn('Service worker রেজিস্ট্রেশন ব্যর্থ হয়েছে:', err);
       });
     });

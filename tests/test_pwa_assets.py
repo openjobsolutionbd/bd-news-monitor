@@ -31,11 +31,10 @@ class PwaAssetsTests(unittest.TestCase):
         self.assertIn("key.startsWith(CACHE_PREFIX)", self.worker)
         self.assertNotIn(".filter(key => key !== CACHE_VERSION)", self.worker)
 
-    def test_news_json_is_never_served_from_cache(self):
-        news_rule = self.worker.index("url.pathname.endsWith('/news.json')")
-        fetch_rule = self.worker.index("event.respondWith(fetch(request))", news_rule)
-        self.assertLess(news_rule, fetch_rule)
-        self.assertNotIn("news.json", self.worker[self.worker.index("const SHELL_ASSETS"):self.worker.index("].map")])
+    def test_app_is_online_only(self):
+        self.assertIn("fetch(request, { cache: 'no-cache' })", self.worker)
+        self.assertNotIn("cache.addAll", self.worker)
+        self.assertNotIn("caches.match", self.worker)
 
     def test_install_ui_supports_native_and_manual_install(self):
         self.assertIn("beforeinstallprompt", self.page)

@@ -1,6 +1,6 @@
 {
-  "name": "Tech News",
-  "short_name": "Tech News",
+  "name": "My News",
+  "short_name": "My News",
   "description": "বাংলাদেশের নির্বাচিত পত্রিকা থেকে প্রযুক্তির খবর",
   "start_url": "./",
   "scope": "./",

@@ -1,4 +1,4 @@
-// Tech News — PWA service worker
+// My News — PWA service worker
 // অ্যাপ অনলাইন ভিত্তিক: কিছুই জমা রাখা হয় না, সবসময় সার্ভার থেকে সর্বশেষটা আসে।
 
 const CACHE_PREFIX = 'khoborer-khata-shell-';

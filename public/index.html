@@ -28,13 +28,13 @@
   /* ম্যাটেরিয়াল ডিজাইন ৩। নিয়ম: DESIGN.md। রং, কোনা ও ছায়া শুধু নিচের টোকেন থেকে। */
   :root{color-scheme:light;
     --primary:#006B3F;--on-primary:#fff;--secondary-container:#cfe9d7;--on-secondary-container:#06210f;
-    --surface:#f7fbf4;--surface-low:#fff;--surface-container:#ebf0e9;--on-surface:#000;--on-surface-variant:#3f4942;
+    --surface:#f7fbf4;--surface-low:#fff;--source-tint:#e8f5ee;--surface-container:#ebf0e9;--on-surface:#000;--on-surface-variant:#3f4942;
     --outline:#6f7971;--outline-variant:#c3cbc2;
     --shape-s:8px;--shape-m:12px;--shape-xl:28px;--shape-full:999px;
     --e1:0 1px 2px rgba(0,0,0,.3),0 1px 3px 1px rgba(0,0,0,.15);--e2:0 1px 2px rgba(0,0,0,.3),0 2px 6px 2px rgba(0,0,0,.15);--e3:0 4px 8px 3px rgba(0,0,0,.15),0 1px 3px rgba(0,0,0,.3);}
   :root[data-theme="dark"]{color-scheme:dark;
     --primary:#7fd9a2;--on-primary:#00391f;--secondary-container:#334b3c;--on-secondary-container:#cfe9d7;
-    --surface:#101511;--surface-low:#181d19;--surface-container:#1c211d;--on-surface:#e0e4de;--on-surface-variant:#bfc9bf;
+    --surface:#101511;--surface-low:#181d19;--source-tint:#0d2018;--surface-container:#1c211d;--on-surface:#e0e4de;--on-surface-variant:#bfc9bf;
     --outline:#89938a;--outline-variant:#3f4942;}
   *{box-sizing:border-box;}
   body{margin:0;padding-bottom:env(safe-area-inset-bottom);background:var(--surface);color:var(--on-surface);font-family:'Tinos','Tiro Bangla',serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;}
@@ -80,12 +80,12 @@
   .clip{background:var(--surface-low);border-radius:var(--shape-m);box-shadow:var(--e1);padding:1rem;margin-bottom:.75rem;transition:box-shadow .2s;}
   :root[data-theme="dark"] .clip{border:1px solid var(--outline-variant);}
   .clip-top{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-bottom:.6rem;font-size:.75rem;color:var(--on-surface-variant);}
-  .source,.kw{background:var(--secondary-container);color:var(--on-secondary-container);border-radius:var(--shape-s);font-size:.75rem;padding:.2rem .65rem;}
+  .source,.kw{background:var(--source-tint);color:var(--on-surface);border-radius:var(--shape-full);font-size:.75rem;padding:.15rem .7rem;}
   .clip h2{font-size:1.15rem;font-weight:700;line-height:1.5;margin:0 0 .5rem;}
   .clip h2 a{color:var(--on-surface);text-decoration:none;}
   .summary{font-size:.98rem;line-height:1.8;margin:0 0 .75rem;}
-  .kw-row{display:flex;flex-wrap:wrap;gap:.5rem;}
-  a.kw{display:inline-flex;align-items:center;min-height:44px;padding:0 1rem;text-decoration:none;background:transparent;border:1px solid var(--outline);color:var(--primary);}
+  .kw-row{display:flex;flex-wrap:wrap;gap:.4rem;}
+  a.kw{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--primary);}
   mark{background:var(--secondary-container);color:var(--on-secondary-container);}
   .also-from{font-size:.75rem;font-weight:400;}
   .verify{font-size:.85rem;line-height:1.6;margin:0 0 .6rem;padding:.5rem .75rem;border-radius:var(--shape-s);background:var(--surface-container);}
@@ -140,7 +140,7 @@
     <button id="pwa-dialog-confirm" class="pwa-dialog-confirm" type="button">ঠিক আছে</button>
   </div>
 </dialog>
-<footer>সংস্করণ ১.০৩০</footer>
+<footer>সংস্করণ ১.০৩১</footer>
 
 <script>
 function timeAgo(iso){

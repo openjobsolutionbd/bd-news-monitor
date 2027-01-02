@@ -8,7 +8,7 @@
 
 <!-- PWA: ম্যানিফেস্ট ও থিম -->
 <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#006B3F">
+<meta name="theme-color" content="#ebf0e9">
 <meta name="description" content="নির্বাচিত পত্রিকা থেকে বেছে আনা প্রযুক্তির খবর">
 
 <!-- আইকন -->
@@ -25,80 +25,113 @@
 <style>
   @font-face{font-family:'Tinos';src:url('./fonts/tinos-105-400.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-024F,U+2000-206F;}
   @font-face{font-family:'Tinos';src:url('./fonts/tinos-105-700.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0000-024F,U+2000-206F;}
-  :root{--bg:#f5f1eb;--surface:#fcfaf5;--ink:#000;--primary:#006B3F;--on-accent:#fcfaf5;--tint:#e8f5ee;--red:var(--primary);--card:var(--surface);--rule:#ddd5c4;--ink-muted:#000;
-    --e1:0 1px 2px rgba(0,0,0,.14),0 2px 8px rgba(0,0,0,.08);--e2:0 3px 8px rgba(0,0,0,.14),0 10px 26px rgba(0,0,0,.10);}
+  /* ম্যাটেরিয়াল ডিজাইন ৩। নিয়ম: DESIGN.md। রং, কোনা ও ছায়া শুধু নিচের টোকেন থেকে। */
+  :root{color-scheme:light;
+    --primary:#26883D;--on-primary:#fff;--secondary-container:#d3ecd5;--on-secondary-container:#06210b;
+    --surface:#f7fbf4;--surface-low:#fff;--surface-container:#ebf0e9;--on-surface:#000;--on-surface-variant:#3f4942;
+    --outline:#6f7971;--outline-variant:#c3cbc2;
+    --shape-s:8px;--shape-m:12px;--shape-xl:28px;--shape-full:999px;
+    --e1:0 1px 2px rgba(0,0,0,.3),0 1px 3px 1px rgba(0,0,0,.15);--e2:0 1px 2px rgba(0,0,0,.3),0 2px 6px 2px rgba(0,0,0,.15);--e3:0 4px 8px 3px rgba(0,0,0,.15),0 1px 3px rgba(0,0,0,.3);}
+  :root[data-theme="dark"]{color-scheme:dark;
+    --primary:#85d98f;--on-primary:#003910;--secondary-container:#324b35;--on-secondary-container:#d3ecd5;
+    --surface:#101511;--surface-low:#181d19;--surface-container:#1c211d;--on-surface:#e0e4de;--on-surface-variant:#bfc9bf;
+    --outline:#89938a;--outline-variant:#3f4942;}
   *{box-sizing:border-box;}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Tinos','Tiro Bangla',serif;-webkit-font-smoothing:antialiased;}
-  button:focus-visible,a:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
-  #meta{max-width:640px;margin:.9rem auto 0;padding:0 1.25rem;font-size:.8rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.4rem;}
-  main{max-width:640px;margin:0 auto;padding:.6rem 1rem 4rem;}
-  .day-heading{font-size:1.05rem;font-weight:700;color:var(--primary);margin:1.6rem 0 .7rem;}
-  .clip{background:var(--surface);border-radius:18px;box-shadow:var(--e1);padding:1rem 1.1rem;margin-bottom:.8rem;}
-  .clip-top{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-bottom:.5rem;font-size:.75rem;}
-  .source,.kw{background:var(--tint);color:var(--ink);border-radius:999px;font-size:.75rem;padding:.15rem .7rem;}
-  .clip h2{font-size:1.15rem;font-weight:700;line-height:1.5;margin:0 0 .5rem;}
-  .clip h2 a{color:var(--ink);text-decoration:none;}
-  .summary{font-size:.98rem;line-height:1.8;margin:0 0 .7rem;}
-  .kw-row{display:flex;flex-wrap:wrap;gap:.4rem;}
-  a.kw{display:inline-flex;align-items:center;min-height:32px;padding:0;margin-right:.6rem;background:none;text-decoration:underline;text-underline-offset:3px;color:var(--primary);}
-  mark{background:var(--tint);color:var(--primary);}
-  .also-from{font-size:.75rem;font-weight:400;}
-  #empty,#loading{text-align:center;padding:3rem 1rem;}
-  footer{text-align:center;font-size:.75rem;padding-bottom:2rem;}
-  .pwa-install-btn{display:block;margin:.8rem auto 0;min-height:44px;padding:.5rem 1.2rem;border:0;border-radius:999px;background:var(--surface);color:var(--primary);font:inherit;cursor:pointer;}
-  .pwa-install-btn[hidden]{display:none}
-  .pwa-install-dialog{width:min(92vw,420px);margin:auto;padding:1.4rem;border:0;border-radius:20px;background:var(--surface);color:var(--ink);box-shadow:var(--e2);font:inherit;}
-  .pwa-install-dialog::backdrop{background:rgba(0,0,0,.55)}
-  .pwa-dialog-actions{display:flex;justify-content:flex-end;gap:.6rem;flex-wrap:wrap}
-  .pwa-dialog-actions button{font:inherit;min-height:44px;padding:.5rem 1.1rem;border:0;border-radius:999px;cursor:pointer;background:var(--tint);color:var(--ink)}
-  .pwa-dialog-actions .pwa-dialog-confirm{background:var(--primary);color:var(--on-accent)}
-  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-  body{padding-bottom:env(safe-area-inset-bottom);}
-  :root[data-theme="dark"]{color-scheme:dark;--bg:#121212;--surface:#1d1d1d;--ink:#e8e4de;--primary:#2aad6e;--on-accent:#06140d;--tint:#0d2018;--rule:#333;
-    --e1:0 1px 3px rgba(0,0,0,.6);--e2:0 8px 24px rgba(0,0,0,.7);}
-  :root[data-theme="dark"] :is(.clip,.pwa-install-dialog){border:1px solid var(--rule);}
-  .pwa-install-btn{margin:0 auto 0 0;font-size:.85rem;}
-  .pwa-install-btn{margin:.7rem auto 0;}
-  .pwa-install-btn[hidden]{display:none;}
-  .pwa-install-btn{margin-top:.4rem;}
-  .papers{list-style:none;margin:0;padding:0;}
-  .papers li{border-top:1px solid var(--rule);}
-  .papers a{display:block;min-height:44px;padding:.55rem 0;color:var(--ink);text-decoration:none;line-height:1.6;}
-  .papers b{color:var(--primary);}
-  .note{font-size:.75rem;text-align:center;}
-  /* ম্যাটেরিয়াল ধাঁচের পাতলা উপরের বার */
-  #top{position:sticky;top:0;z-index:20;background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.18);padding-top:env(safe-area-inset-top);}
-  header{display:flex;align-items:center;gap:.6rem;max-width:640px;margin:0 auto;padding:0 1rem;height:48px;}
-  header h1{margin:0;font-size:1.3rem;font-weight:700;color:var(--primary);white-space:nowrap;}
-  #today{margin-left:auto;font-size:.75rem;white-space:nowrap;}
-  header .pwa-install-btn{margin:0;min-height:36px;padding:.2rem .7rem;font-size:.75rem;background:var(--tint);white-space:nowrap;}
-  header .pwa-install-btn[hidden]{display:none;}
-  #tabs{display:flex;align-items:stretch;max-width:640px;margin:0 auto;position:relative;padding:0 .25rem;}
+  body{margin:0;padding-bottom:env(safe-area-inset-bottom);background:var(--surface);color:var(--on-surface);font-family:'Tinos','Tiro Bangla',serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;}
+  button{font:inherit;cursor:pointer;}
+  button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--primary);outline-offset:-2px;}
+
+  /* উপরের অ্যাপ বার */
+  #top{position:sticky;top:0;z-index:20;background:var(--surface-container);box-shadow:var(--e2);padding-top:env(safe-area-inset-top);}
+  header{display:flex;align-items:center;gap:.6rem;max-width:640px;margin:0 auto;padding:0 1rem;height:52px;}
+  header h1{margin:0;font-size:1.35rem;font-weight:700;color:var(--primary);white-space:nowrap;}
+  #today{margin-left:auto;font-size:.75rem;color:var(--on-surface-variant);white-space:nowrap;}
+
+  /* প্রধান ট্যাব */
+  #tabs{display:flex;align-items:stretch;max-width:640px;margin:0 auto;padding:0 .25rem;}
   #chips{display:flex;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;}
   #chips::-webkit-scrollbar{display:none;}
-  .levels{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem .2rem;}
-  .levels button{font:inherit;font-size:.85rem;min-height:44px;padding:0 .8rem;border:1px solid var(--rule);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer;}
-  .levels button.on{background:var(--primary);color:var(--on-accent);border-color:var(--primary);}
-  #tabs button{font:inherit;border:0;background:transparent;color:var(--ink);cursor:pointer;min-height:44px;}
-  #tabs #chips button{flex:1 0 auto;padding:0 .55rem;white-space:nowrap;font-size:.92rem;border-bottom:3px solid transparent;}
-  #tabs #chips button.on{color:var(--primary);font-weight:700;border-bottom-color:var(--primary);}
-  #tabs #theme-btn{flex:0 0 44px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;}
-  /* সাব-মেনু: ট্যাব সারির নিচে পাতলা সারি, বক্স ছাড়া */
-  #subtabs{display:flex;max-width:640px;margin:0 auto;padding:0 .25rem;border-top:1px solid var(--rule);}
+  #tabs button{border:0;background:transparent;color:var(--on-surface-variant);min-height:48px;}
+  #chips button{position:relative;flex:1 0 auto;padding:0 .75rem;white-space:nowrap;font-size:.9rem;}
+  #chips button.on{color:var(--primary);font-weight:700;}
+  #chips button.on::after{content:'';position:absolute;left:.75rem;right:.75rem;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--primary);}
+  #tabs #theme-btn{flex:0 0 48px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--shape-full);}
+
+  /* সাব-মেনু ও বাছাই: বক্স ছাড়া সাধারণ লেখা */
+  #subtabs{display:flex;max-width:640px;margin:0 auto;padding:0 .25rem;border-top:1px solid var(--outline-variant);}
   #subtabs[hidden]{display:none;}
-  #subtabs button{flex:1 1 auto;min-height:44px;padding:0 .3rem;font:inherit;font-size:.86rem;white-space:nowrap;border:0;background:transparent;color:var(--ink);cursor:pointer;}
-  #subtabs button.on{color:var(--primary);font-weight:700;}
-  #meta{margin-top:.5rem;font-size:.72rem;}
-  main{padding:.3rem .6rem 4rem;}
-  .day-heading{margin:.8rem .3rem .4rem;font-size:.92rem;}
-  .clip{border-radius:12px;padding:.8rem .9rem;margin-bottom:.55rem;}
-  .verify{font-size:.85rem;line-height:1.6;margin:0 0 .6rem;padding:.45rem .7rem;border-radius:10px;background:var(--tint);}
-  .verify a{color:var(--primary);}
-  .src-line{font-size:.8rem;margin:0 0 .5rem;}
-  .src-line a{color:var(--primary);}
+  #subtabs button,.levels button{min-height:44px;padding:0 .3rem;font-size:.84rem;white-space:nowrap;border:0;background:transparent;color:var(--on-surface-variant);}
+  #subtabs button{flex:1 1 auto;}
+  .levels{display:flex;flex-wrap:wrap;gap:0 .6rem;margin:.3rem .25rem;}
+  #subtabs button.on,.levels button.on{color:var(--primary);font-weight:700;}
+
+  /* স্টেট লেয়ার: ছোঁয়া বা মাউস রাখলে হালকা আস্তর */
+  button{transition:background-color .15s,box-shadow .15s;}
+  @media (hover:hover){#tabs button:hover,#subtabs button:not(.on):hover,.levels button:not(.on):hover{background:color-mix(in srgb,var(--primary) 8%,transparent);}
+    .clip:hover{box-shadow:var(--e2);}}
+  #tabs button:active,#subtabs button:not(.on):active,.levels button:not(.on):active{background:color-mix(in srgb,var(--primary) 14%,transparent);}
+
+  #meta{max-width:640px;margin:.75rem auto 0;padding:0 1rem;font-size:.75rem;color:var(--on-surface-variant);display:flex;justify-content:space-between;flex-wrap:wrap;gap:.4rem;}
+  main{max-width:640px;margin:0 auto;padding:.25rem .75rem 4rem;}
+  .day-heading{margin:1.1rem .25rem .5rem;font-size:.9rem;font-weight:700;color:var(--primary);}
+
+  /* কার্ড */
+  .clip{background:var(--surface-low);border-radius:var(--shape-m);box-shadow:var(--e1);padding:.8rem .9rem;margin-bottom:.55rem;transition:box-shadow .2s;}
+  :root[data-theme="dark"] .clip{border:1px solid var(--outline-variant);}
+  .clip-top{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-bottom:.6rem;font-size:.75rem;color:var(--on-surface-variant);}
+  .source,.kw{background:var(--secondary-container);color:var(--on-secondary-container);border-radius:var(--shape-full);font-size:.75rem;padding:.15rem .7rem;}
+  .clip h2{font-size:1.15rem;font-weight:700;line-height:1.5;margin:0 0 .5rem;}
+  .clip h2 a{color:var(--on-surface);text-decoration:none;}
+  .summary{font-size:.98rem;line-height:1.8;margin:0 0 .75rem;}
+  .kw-row{display:flex;flex-wrap:wrap;gap:.4rem;}
+  a.kw{display:inline-flex;align-items:center;min-height:32px;padding:0;margin-right:.6rem;background:none;text-decoration:underline;text-underline-offset:3px;color:var(--primary);}
+  mark{background:var(--secondary-container);color:var(--on-secondary-container);}
+  .also-from{font-size:.75rem;font-weight:400;}
+  .verify{font-size:.85rem;line-height:1.6;margin:0 0 .6rem;padding:.5rem .75rem;border-radius:var(--shape-s);background:var(--surface-container);}
+  .verify a,.src-line a{color:var(--primary);}
+  .critique{font-size:.9rem;line-height:1.7;margin:0 0 .6rem;padding:.5rem .75rem;border-left:3px solid var(--outline);}
+  .src-line{font-size:.8rem;color:var(--on-surface-variant);margin:0 0 .5rem;}
   .real{font-size:.9rem;line-height:1.7;margin:0 0 .6rem;}
   .real summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--primary);font-weight:700;}
   .real ul{margin:.2rem 0 .6rem;padding-left:1.1rem;}
+  .papers{list-style:none;margin:0;padding:0;}
+  .papers li{border-top:1px solid var(--outline-variant);}
+  .papers a{display:block;min-height:44px;padding:.55rem 0;color:var(--on-surface);text-decoration:none;line-height:1.6;}
+  .papers b{color:var(--primary);}
+  .note,footer{font-size:.75rem;text-align:center;color:var(--on-surface-variant);}
+  footer{padding-bottom:2rem;}
+  #empty,#loading{text-align:center;padding:3rem 1rem;color:var(--on-surface-variant);}
+
+  /* বাটন ও ডায়ালগ */
+  .pwa-install-btn{min-height:36px;padding:.2rem .9rem;border:0;border-radius:var(--shape-full);background:var(--secondary-container);color:var(--on-secondary-container);font-size:.75rem;white-space:nowrap;}
+  .pwa-install-btn[hidden]{display:none;}
+  .pwa-install-dialog{width:min(92vw,420px);margin:auto;padding:1.5rem;border:0;border-radius:var(--shape-xl);background:var(--surface-container);color:var(--on-surface);box-shadow:var(--e3);font:inherit;}
+  .pwa-install-dialog h2{margin-top:0;font-size:1.35rem;}
+  .pwa-install-dialog::backdrop{background:rgba(0,0,0,.5);}
+  .pwa-dialog-actions{display:flex;justify-content:flex-end;gap:.5rem;flex-wrap:wrap;}
+  .pwa-dialog-actions button{min-height:44px;padding:.4rem 1.25rem;border:0;border-radius:var(--shape-full);background:transparent;color:var(--primary);font-weight:700;}
+  .pwa-dialog-actions .pwa-dialog-confirm{background:var(--primary);color:var(--on-primary);}
+  /* শুধু মোবাইল: পাতলা অ্যাপ বার, নিচে মেনুবার, পড়ার সময় দুটোই সরে যায় */
+  .nav-icon,.nav-short{display:none;}
+  @media (max-width:600px){
+    body{padding-bottom:calc(64px + env(safe-area-inset-bottom));}
+    #top{transition:top .2s;}
+    header{height:48px;gap:.5rem;padding:0 .25rem 0 1rem;}
+    header h1{font-size:1.2rem;}
+    header #theme-btn{flex:0 0 44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--shape-full);background:transparent;color:var(--on-surface-variant);}
+    #tabs{position:fixed;left:0;right:0;bottom:0;max-width:none;padding:0 0 env(safe-area-inset-bottom);background:var(--surface-container);box-shadow:var(--e2);transition:transform .2s;}
+    #chips{overflow:visible;}
+    #chips button{flex:1 1 0;min-width:0;height:64px;padding:0 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:.75rem;}
+    #chips button.on::after{content:none;}
+    .nav-full{display:none;}
+    .nav-short{display:block;line-height:1.3;white-space:nowrap;}
+    .nav-icon{display:flex;align-items:center;justify-content:center;width:56px;max-width:100%;height:30px;border-radius:var(--shape-full);}
+    #chips button.on .nav-icon{background:var(--secondary-container);color:var(--on-secondary-container);}
+    #subtabs{border-top:0;}
+    body.bars-off #top{top:-48px;}
+    body.bars-off #tabs:not(:focus-within){transform:translateY(100%);}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -127,7 +160,7 @@
     <button id="pwa-dialog-confirm" class="pwa-dialog-confirm" type="button">ঠিক আছে</button>
   </div>
 </dialog>
-<footer>সংস্করণ ১.০৩২</footer>
+<footer>সংস্করণ ১.০৩৫</footer>
 
 <script>
 function timeAgo(iso){
@@ -192,13 +225,28 @@ const NEWS_REFRESH_INTERVAL_MS = 60 * 60 * 1000;
 
 let category = 'টেকনোলজি নিউজ';
 let region = 'বাংলাদেশ';
+// মোবাইলের নিচের মেনুবার: [ছোট নাম, আইকন]
+const NAV = {
+  'টেকনোলজি নিউজ':['প্রযুক্তি ▾','<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>'],
+  'শিক্ষা খবর':['শিক্ষা','<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 3 9 3 12 0v-5"/>'],
+  'দেশের খবর':['দেশ','<path d="M5 22V3"/><path d="M5 4h14l-3 4 3 4H5"/>'],
+  'সম্পাদকীয়':['সম্পাদকীয়','<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>'],
+  'খবর চেনা':['খবর চেনা','<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>']
+};
+function navLabel(c, text){
+  if(!NAV[c]) return text;
+  return '<span class="nav-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + NAV[c][1] +
+    '</svg></span><span class="nav-full">' + text + '</span><span class="nav-short">' + NAV[c][0] + '</span>';
+}
 function chips(list, active){
   return list.map(c => '<button type="button" data-c="' + c + '"' + (c === active ? ' class="on"' : '') +
-    (c === 'টেকনোলজি নিউজ' ? ' aria-controls="subtabs" aria-expanded="' + !document.getElementById('subtabs').hidden + '">' + c + ' ▾' : '>' + c) + '</button>').join('');
+    (c === 'টেকনোলজি নিউজ' ? ' aria-controls="subtabs" aria-expanded="' + !document.getElementById('subtabs').hidden + '">' + navLabel(c, c + ' ▾') : '>' + navLabel(c, c)) + '</button>').join('');
 }
 document.getElementById('tabs').addEventListener('click', e => {
-  const c = e.target.dataset.c;
+  const c = e.target.closest('button')?.dataset.c;
   if(!c) return;
+  document.body.classList.remove('bars-off');
+  if(c !== category && matchMedia('(max-width:600px)').matches) window.scrollTo(0, 0);
   const menu = document.getElementById('subtabs');
   // টেকনোলজি নিউজে চাপলে নিচের সাব-মেনু খোলে/বন্ধ হয়
   menu.hidden = c !== 'টেকনোলজি নিউজ' || !menu.hidden;
@@ -238,6 +286,7 @@ function loadEducation(main){
         return head + '<article class="clip"><div class="clip-top"><span class="source">' + escapeHtml(i.source) + '</span><span>' + timeAgo(i.published) +
           '</span></div><h2><a href="' + escapeHtml(i.link) + '" target="_blank" rel="noopener">' + escapeHtml(i.title) + '</a></h2>' +
           (i.summary ? '<p class="summary">' + escapeHtml(i.summary) + '</p>' : '') +
+          critiqueBox(i) +
           '<div class="kw-row"><span class="kw">' + escapeHtml(i.level) + '</span></div></article>';
       }).join('') || '<div id="empty">এই বিভাগে এখন কোনো খবর নেই।</div>') +
       (items.some(i => i.summary) ? '<p class="note">সারাংশ AI-এর লেখা। পুরোটা জানতে মূল খবর পড়ুন।</p>' : '');
@@ -305,12 +354,21 @@ function loadWeekly(main){
 // যাচাইয়ের ফল হাতে লেখা verify.json থেকে আসে; তালিকায় না থাকলে কোনো চিহ্ন নেই
 const VERIFY_LABELS = {ok:'✔️ মূল সূত্রের সঙ্গে মিলেছে', partial:'🟡 আংশিক মিলেছে', wrong:'🔴 মূলের সঙ্গে মেলেনি'};
 let verified = {};
+let critiques = {};
 function verifyBox(link){
   const v = verified[link];
   if(!v || !VERIFY_LABELS[v.level]) return '';
   return '<div class="verify"><strong>' + VERIFY_LABELS[v.level] + '</strong><br>' + escapeHtml(v.note) +
     '<br>যাচাইয়ের সূত্র: ' + (v.sources || []).map(s => '<a href="' + escapeHtml(s.url) + '" target="_blank" rel="noopener">' + escapeHtml(s.name) + '</a>').join(' · ') +
     ' (যাচাই: ' + escapeHtml(v.checked) + ')</div>';
+}
+
+// প্রথম আলোর শিরোনাম ও উপস্থাপনার সমালোচনা (Claude-এর লেখা, critique.json), খবরের শেষে
+function critiqueBox(item){
+  const text = critiques[item.link];
+  if(!text) return '';
+  return '<div class="critique"><strong>সমালোচনা: শিরোনাম ও উপস্থাপনা</strong><br>মূল শিরোনাম: ‘' + escapeHtml(item.title) + '’<br>' +
+    escapeHtml(text) + '<br><small>এটি Claude (AI)-এর মত, ভুল হতে পারে।</small></div>';
 }
 
 // অচেনা সূত্রের এক লাইনের পরিচয়
@@ -357,10 +415,12 @@ function loadLiteracy(main){
 function loadNews(){
   Promise.all([
     fetch('./news.json?_=' + Date.now()).then(r => r.json()),
-    fetch('./verify.json?_=' + Date.now()).then(r => r.json()).catch(() => ({}))
+    fetch('./verify.json?_=' + Date.now()).then(r => r.json()).catch(() => ({})),
+    fetch('./critique.json?_=' + Date.now()).then(r => r.json()).catch(() => ({}))
   ])
-    .then(([data, checks]) => {
+    .then(([data, checks, crit]) => {
       verified = checks.items || {};
+      critiques = crit.items || {};
       const main = document.getElementById('main');
       const meta = document.getElementById('meta');
       const all = data.items || [];
@@ -414,6 +474,7 @@ function loadNews(){
           (item.summary_bn ? '<p class="summary">' + escapeHtml(item.summary_bn) + '</p>' : '') +
           verifyBox(item.link) +
           realBox(item.link) +
+          critiqueBox(item) +
           '<p class="src-line">সূত্র: <a href="' + safeLink + '" target="_blank" rel="noopener">' + safeSource + '</a>' + (SOURCE_INTRO[item.source] ? ' (' + SOURCE_INTRO[item.source] + ')' : '') + '</p>' +
           '<div class="kw-row">' + tagRow + '</div>' +
           '</article>';
@@ -531,7 +592,8 @@ document.addEventListener('visibilitychange', () => {
 <script>
 (() => {
   const root = document.documentElement, btn = document.getElementById('theme-btn');
-  const label = () => { const d = root.dataset.theme === 'dark'; const svg = b => '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + b + '</svg>';
+  const label = () => { const d = root.dataset.theme === 'dark';
+    document.querySelector('meta[name="theme-color"]').content = d ? '#1c211d' : '#ebf0e9'; const svg = b => '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + b + '</svg>';
     btn.innerHTML = d
       ? svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>')
       : svg('<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'); btn.setAttribute('aria-label', d ? 'লাইট মোড' : 'ডার্ক মোড'); };
@@ -544,6 +606,19 @@ document.addEventListener('visibilitychange', () => {
 })();
 </script>
 <script>
+// মোবাইলে দিন/রাত বাটন থাকে অ্যাপ বারে; নিচে নামলে বার সরে, ওপরে উঠলে ফেরে
+(() => {
+  const mobile = matchMedia('(max-width:600px)'), btn = document.getElementById('theme-btn');
+  const place = () => document.querySelector(mobile.matches ? 'header' : '#tabs').append(btn);
+  mobile.addEventListener('change', place); place();
+  let last = 0;
+  addEventListener('scroll', () => {
+    const y = Math.max(0, Math.min(scrollY, document.documentElement.scrollHeight - innerHeight));
+    if(Math.abs(y - last) < 8) return;
+    document.body.classList.toggle('bars-off', y > last && y > 80);
+    last = y;
+  }, { passive:true });
+})();
 document.getElementById('today').textContent = new Date().toLocaleDateString('bn-BD', { timeZone:'Asia/Dhaka', weekday:'short', day:'numeric', month:'short' });
 </script>
 </body>

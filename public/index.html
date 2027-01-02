@@ -97,6 +97,9 @@
   .verify a{color:var(--primary);}
   .src-line{font-size:.8rem;margin:0 0 .5rem;}
   .src-line a{color:var(--primary);}
+  .real{font-size:.9rem;line-height:1.7;margin:0 0 .6rem;}
+  .real summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--primary);font-weight:700;}
+  .real ul{margin:.2rem 0 .6rem;padding-left:1.1rem;}
 </style>
 </head>
 <body>
@@ -124,7 +127,7 @@
     <button id="pwa-dialog-confirm" class="pwa-dialog-confirm" type="button">ঠিক আছে</button>
   </div>
 </dialog>
-<footer>সংস্করণ ১.০২৪</footer>
+<footer>সংস্করণ ১.০২৬</footer>
 
 <script>
 function timeAgo(iso){
@@ -331,6 +334,35 @@ const SOURCE_INTRO = {
   'One Useful Thing':'অধ্যাপক ইথান মলিকের ব্লগ'
 };
 
+// চাপলে খোলে: মূল সূত্রের তথ্য আর পত্রিকায় বাদ পড়া অংশ (verify.json)
+const openReal = new Set();
+function realBox(link){
+  const v = verified[link];
+  if(!v || !v.facts) return '';
+  const list = a => '<ul>' + a.map(t => '<li>' + escapeHtml(t) + '</li>').join('') + '</ul>';
+  return '<details class="real" data-link="' + escapeHtml(link) + '"' + (openReal.has(link) ? ' open' : '') +
+    ' ontoggle="this.open ? openReal.add(this.dataset.link) : openReal.delete(this.dataset.link)">' +
+    '<summary>আসল খবর (মূল সূত্র থেকে)</summary>' + list(v.facts) +
+    (v.omitted && v.omitted.length ? '<strong>পত্রিকা যা আনেনি</strong>' + list(v.omitted) : '') + '</details>';
+}
+
+// "খবর চেনা": স্থির লেখা। উদাহরণগুলো বানানো, কোনো পত্রিকার নয়
+const LITERACY = [
+  ['আপনার মনোযোগই পণ্য','বেশিরভাগ অনলাইন খবর বিনা পয়সায় পড়া যায়, কারণ আয় আসে বিজ্ঞাপন থেকে। আপনার ক্লিক আর সময় বিজ্ঞাপনদাতার কাছে বিক্রি হয়।',''],
+  ['ভয়ের হুক','ভয় বা রাগ জাগালে ক্লিক বাড়ে।','“এআই কি আপনার চাকরি খেয়ে ফেলছে?” সাদা কথা: একটি জরিপে কিছু কাজ বদলানোর আশঙ্কা জানানো হয়েছে।'],
+  ['অর্ধেক বলে আটকে রাখা','আসল কথা লুকিয়ে কৌতূহল তৈরি করা হয়।','“ফোনের এই একটি ভুল আজই থামান!” সাদা কথা: পুরোনো পাসওয়ার্ড বদলান।'],
+  ['ভয়, সমাধান, স্বস্তি','আগে ভয় দেখানো, পরে সমাধান, শেষে আশার কথা। পাঠক শেষ পর্যন্ত থাকে, আর মনে হয় অনেক কিছু জানা হলো।','“সর্বনাশ আসছে… তবে উপায় আছে… ভবিষ্যৎ উজ্জ্বল।”'],
+  ['মতকে ঘটনার মতো লেখা','কারও আশঙ্কা বা অনুমান শিরোনামে নিশ্চিত ঘটনার মতো বসে।','“চাকরি থাকবে না” আর “একজন গবেষক মনে করেন চাকরি কমতে পারে” এক কথা নয়।'],
+  ['বাদ দিয়ে ছবি বদলানো','যা লেখা হলো তা সত্য, কিন্তু জরুরি অংশ বাদ গেলে অর্থ বদলে যায়।','“ওষুধে ৫০% ঝুঁকি কমে”, অথচ ঝুঁকি কমেছে হাজারে ২ জন থেকে ১ জনে।'],
+  ['পড়ার সময় জিজ্ঞেস করুন','আসলে কী ঘটেছে? কে বলছে? ঘটনা, নাকি আশঙ্কা? মূল সূত্র কোথায়? কী বাদ গেল?',''],
+  ['সাবধান, সব খবর খারাপ নয়','সত্যিকারের বিপদের খবরও ভয়ের হতে পারে, আর ভালো সাংবাদিকতা দরকারি। সুর নয়, প্রমাণ দেখুন।','']
+];
+function loadLiteracy(main){
+  main.innerHTML = LITERACY.map(([h, t, ex]) => '<article class="clip"><h2>' + h + '</h2><p class="summary">' + t + '</p>' +
+    (ex ? '<p class="verify"><strong>উদাহরণ (বানানো):</strong> ' + ex + '</p>' : '') + '</article>').join('') +
+    '<p class="src-line">গবেষণা: <a href="https://www.nature.com/articles/s41562-023-01538-4" target="_blank" rel="noopener">Nature Human Behaviour, ২০২৩</a>। একটি মার্কিন সাইটের পরীক্ষায় শিরোনামে নেতিবাচক শব্দ ক্লিক বাড়িয়েছে।</p>';
+}
+
 function loadNews(){
   Promise.all([
     fetch('./news.json?_=' + Date.now()).then(r => r.json()),
@@ -342,11 +374,12 @@ function loadNews(){
       const meta = document.getElementById('meta');
       const all = data.items || [];
       const catOf = i => i.category || 'প্রযুক্তি';
-      document.getElementById('chips').innerHTML = chips(['টেকনোলজি নিউজ','শিক্ষা খবর','সাপ্তাহিক','দেশের খবর','সম্পাদকীয়'], category);
+      document.getElementById('chips').innerHTML = chips(['টেকনোলজি নিউজ','শিক্ষা খবর','সাপ্তাহিক','দেশের খবর','সম্পাদকীয়','খবর চেনা'], category);
       const on = document.querySelector('#chips .on'), strip = document.getElementById('chips');
       if(on) strip.scrollLeft = Math.max(0, on.offsetLeft - strip.offsetLeft + on.offsetWidth - strip.clientWidth);
       const tech = category === 'টেকনোলজি নিউজ';
       document.getElementById('subtabs').innerHTML = tech ? chips(['বাংলাদেশ','আন্তর্জাতিক','নিজে বানাও'], region) : '';
+      if(category === 'খবর চেনা'){ meta.innerHTML = ''; loadLiteracy(main); return; }
       if(category === 'শিক্ষা খবর'){ meta.innerHTML = ''; loadEducation(main); return; }
       if(category === 'সাপ্তাহিক'){ meta.innerHTML = ''; loadWeekly(main); return; }
       if(category === 'সম্পাদকীয়'){ meta.innerHTML = ''; loadEditorial(main); return; }
@@ -389,6 +422,7 @@ function loadNews(){
           '<h2><a href="' + safeLink + '" target="_blank" rel="noopener">' + highlight(item.title_bn || item.title, item.matched_keywords) + '</a></h2>' +
           (item.summary_bn ? '<p class="summary">' + escapeHtml(item.summary_bn) + '</p>' : '') +
           verifyBox(item.link) +
+          realBox(item.link) +
           '<p class="src-line">সূত্র: <a href="' + safeLink + '" target="_blank" rel="noopener">' + safeSource + '</a>' + (SOURCE_INTRO[item.source] ? ' (' + SOURCE_INTRO[item.source] + ')' : '') + '</p>' +
           '<div class="kw-row">' + tagRow + '</div>' +
           '</article>';

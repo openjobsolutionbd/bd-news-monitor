@@ -160,7 +160,7 @@
     <button id="pwa-dialog-confirm" class="pwa-dialog-confirm" type="button">ঠিক আছে</button>
   </div>
 </dialog>
-<footer>সংস্করণ ১.০৩৫</footer>
+<footer>সংস্করণ ১.০৩৬</footer>
 
 <script>
 function timeAgo(iso){
@@ -367,8 +367,8 @@ function verifyBox(link){
 function critiqueBox(item){
   const text = critiques[item.link];
   if(!text) return '';
-  return '<div class="critique"><strong>সমালোচনা: শিরোনাম ও উপস্থাপনা</strong><br>মূল শিরোনাম: ‘' + escapeHtml(item.title) + '’<br>' +
-    escapeHtml(text) + '<br><small>এটি Claude (AI)-এর মত, ভুল হতে পারে।</small></div>';
+  return '<details class="critique"><summary style="cursor:pointer;min-height:44px"><strong>সমালোচনা (AI-এর মত)</strong></summary>মূল শিরোনাম: ‘' + escapeHtml(item.title) + '’<br>' +
+    escapeHtml(text) + '<br><small>এটি Claude (AI)-এর মত, ভুল হতে পারে।</small></details>';
 }
 
 // অচেনা সূত্রের এক লাইনের পরিচয়

@@ -111,6 +111,26 @@
   .pwa-dialog-actions{display:flex;justify-content:flex-end;gap:.5rem;flex-wrap:wrap;}
   .pwa-dialog-actions button{min-height:44px;padding:.4rem 1.25rem;border:0;border-radius:var(--shape-full);background:transparent;color:var(--primary);font-weight:700;}
   .pwa-dialog-actions .pwa-dialog-confirm{background:var(--primary);color:var(--on-primary);}
+  /* শুধু মোবাইল: পাতলা অ্যাপ বার, নিচে মেনুবার, পড়ার সময় দুটোই সরে যায় */
+  .nav-icon,.nav-short{display:none;}
+  @media (max-width:600px){
+    body{padding-bottom:calc(64px + env(safe-area-inset-bottom));}
+    #top{transition:top .2s;}
+    header{height:48px;gap:.5rem;padding:0 .25rem 0 1rem;}
+    header h1{font-size:1.2rem;}
+    header #theme-btn{flex:0 0 44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--shape-full);background:transparent;color:var(--on-surface-variant);}
+    #tabs{position:fixed;left:0;right:0;bottom:0;max-width:none;padding:0 0 env(safe-area-inset-bottom);background:var(--surface-container);box-shadow:var(--e2);transition:transform .2s;}
+    #chips{overflow:visible;}
+    #chips button{flex:1 1 0;min-width:0;height:64px;padding:0 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:.75rem;}
+    #chips button.on::after{content:none;}
+    .nav-full{display:none;}
+    .nav-short{display:block;line-height:1.3;white-space:nowrap;}
+    .nav-icon{display:flex;align-items:center;justify-content:center;width:56px;max-width:100%;height:30px;border-radius:var(--shape-full);}
+    #chips button.on .nav-icon{background:var(--secondary-container);color:var(--on-secondary-container);}
+    #subtabs{border-top:0;}
+    body.bars-off #top{top:-48px;}
+    body.bars-off #tabs:not(:focus-within){transform:translateY(100%);}
+  }
   @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -140,7 +160,7 @@
     <button id="pwa-dialog-confirm" class="pwa-dialog-confirm" type="button">ঠিক আছে</button>
   </div>
 </dialog>
-<footer>সংস্করণ ১.০৩০</footer>
+<footer>সংস্করণ ১.০৩১</footer>
 
 <script>
 function timeAgo(iso){
@@ -205,13 +225,28 @@ const NEWS_REFRESH_INTERVAL_MS = 60 * 60 * 1000;
 
 let category = 'টেকনোলজি নিউজ';
 let region = 'বাংলাদেশ';
+// মোবাইলের নিচের মেনুবার: [ছোট নাম, আইকন]
+const NAV = {
+  'টেকনোলজি নিউজ':['প্রযুক্তি ▾','<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>'],
+  'শিক্ষা খবর':['শিক্ষা','<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 3 9 3 12 0v-5"/>'],
+  'দেশের খবর':['দেশ','<path d="M5 22V3"/><path d="M5 4h14l-3 4 3 4H5"/>'],
+  'সম্পাদকীয়':['সম্পাদকীয়','<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>'],
+  'খবর চেনা':['খবর চেনা','<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>']
+};
+function navLabel(c, text){
+  if(!NAV[c]) return text;
+  return '<span class="nav-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + NAV[c][1] +
+    '</svg></span><span class="nav-full">' + text + '</span><span class="nav-short">' + NAV[c][0] + '</span>';
+}
 function chips(list, active){
   return list.map(c => '<button type="button" data-c="' + c + '"' + (c === active ? ' class="on"' : '') +
-    (c === 'টেকনোলজি নিউজ' ? ' aria-controls="subtabs" aria-expanded="' + !document.getElementById('subtabs').hidden + '">' + c + ' ▾' : '>' + c) + '</button>').join('');
+    (c === 'টেকনোলজি নিউজ' ? ' aria-controls="subtabs" aria-expanded="' + !document.getElementById('subtabs').hidden + '">' + navLabel(c, c + ' ▾') : '>' + navLabel(c, c)) + '</button>').join('');
 }
 document.getElementById('tabs').addEventListener('click', e => {
-  const c = e.target.dataset.c;
+  const c = e.target.closest('button')?.dataset.c;
   if(!c) return;
+  document.body.classList.remove('bars-off');
+  if(c !== category && matchMedia('(max-width:600px)').matches) window.scrollTo(0, 0);
   const menu = document.getElementById('subtabs');
   // টেকনোলজি নিউজে চাপলে নিচের সাব-মেনু খোলে/বন্ধ হয়
   menu.hidden = c !== 'টেকনোলজি নিউজ' || !menu.hidden;
@@ -558,6 +593,19 @@ document.addEventListener('visibilitychange', () => {
 })();
 </script>
 <script>
+// মোবাইলে দিন/রাত বাটন থাকে অ্যাপ বারে; নিচে নামলে বার সরে, ওপরে উঠলে ফেরে
+(() => {
+  const mobile = matchMedia('(max-width:600px)'), btn = document.getElementById('theme-btn');
+  const place = () => document.querySelector(mobile.matches ? 'header' : '#tabs').append(btn);
+  mobile.addEventListener('change', place); place();
+  let last = 0;
+  addEventListener('scroll', () => {
+    const y = Math.max(0, Math.min(scrollY, document.documentElement.scrollHeight - innerHeight));
+    if(Math.abs(y - last) < 8) return;
+    document.body.classList.toggle('bars-off', y > last && y > 80);
+    last = y;
+  }, { passive:true });
+})();
 document.getElementById('today').textContent = new Date().toLocaleDateString('bn-BD', { timeZone:'Asia/Dhaka', weekday:'short', day:'numeric', month:'short' });
 </script>
 </body>

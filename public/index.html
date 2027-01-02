@@ -90,6 +90,7 @@
   .also-from{font-size:.75rem;font-weight:400;}
   .verify{font-size:.85rem;line-height:1.6;margin:0 0 .6rem;padding:.5rem .75rem;border-radius:var(--shape-s);background:var(--surface-container);}
   .verify a,.src-line a{color:var(--primary);}
+  .critique{font-size:.9rem;line-height:1.7;margin:0 0 .6rem;padding:.5rem .75rem;border-left:3px solid var(--outline);}
   .src-line{font-size:.8rem;color:var(--on-surface-variant);margin:0 0 .5rem;}
   .real{font-size:.9rem;line-height:1.7;margin:0 0 .6rem;}
   .real summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--primary);font-weight:700;}
@@ -160,7 +161,7 @@
     <button id="pwa-dialog-confirm" class="pwa-dialog-confirm" type="button">ঠিক আছে</button>
   </div>
 </dialog>
-<footer>সংস্করণ ১.০৩১</footer>
+<footer>সংস্করণ ১.০৩২</footer>
 
 <script>
 function timeAgo(iso){
@@ -286,6 +287,7 @@ function loadEducation(main){
         return head + '<article class="clip"><div class="clip-top"><span class="source">' + escapeHtml(i.source) + '</span><span>' + timeAgo(i.published) +
           '</span></div><h2><a href="' + escapeHtml(i.link) + '" target="_blank" rel="noopener">' + escapeHtml(i.title) + '</a></h2>' +
           (i.summary ? '<p class="summary">' + escapeHtml(i.summary) + '</p>' : '') +
+          critiqueBox(i) +
           '<div class="kw-row"><span class="kw">' + escapeHtml(i.level) + '</span></div></article>';
       }).join('') || '<div id="empty">এই বিভাগে এখন কোনো খবর নেই।</div>') +
       (items.some(i => i.summary) ? '<p class="note">সারাংশ AI-এর লেখা। পুরোটা জানতে মূল খবর পড়ুন।</p>' : '');
@@ -359,6 +361,13 @@ function verifyBox(link){
   return '<div class="verify"><strong>' + VERIFY_LABELS[v.level] + '</strong><br>' + escapeHtml(v.note) +
     '<br>যাচাইয়ের সূত্র: ' + (v.sources || []).map(s => '<a href="' + escapeHtml(s.url) + '" target="_blank" rel="noopener">' + escapeHtml(s.name) + '</a>').join(' · ') +
     ' (যাচাই: ' + escapeHtml(v.checked) + ')</div>';
+}
+
+// প্রথম আলোর শিরোনাম ও উপস্থাপনার সমালোচনা, খবরের শেষে
+function critiqueBox(item){
+  if(!item.critique_bn) return '';
+  return '<div class="critique"><strong>সমালোচনা: শিরোনাম ও উপস্থাপনা</strong><br>মূল শিরোনাম: ‘' + escapeHtml(item.title) + '’<br>' +
+    escapeHtml(item.critique_bn) + '<br><small>এটি AI-এর মত, ভুল হতে পারে।</small></div>';
 }
 
 // অচেনা সূত্রের এক লাইনের পরিচয়
@@ -462,6 +471,7 @@ function loadNews(){
           (item.summary_bn ? '<p class="summary">' + escapeHtml(item.summary_bn) + '</p>' : '') +
           verifyBox(item.link) +
           realBox(item.link) +
+          critiqueBox(item) +
           '<p class="src-line">সূত্র: <a href="' + safeLink + '" target="_blank" rel="noopener">' + safeSource + '</a>' + (SOURCE_INTRO[item.source] ? ' (' + SOURCE_INTRO[item.source] + ')' : '') + '</p>' +
           '<div class="kw-row">' + tagRow + '</div>' +
           '</article>';

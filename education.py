@@ -6,7 +6,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit
 
-from fetch_news import article_text, summarize
+from fetch_news import article_text, needs_critique, summarize
 from politics import ROOT, allowed, get, load_config, parse_sitemap
 
 OUT = ROOT / "public" / "education.json"
@@ -72,15 +72,18 @@ def main():
     items = merge(data.get("items", []), found, set(skipped), now)
 
     if os.environ.get("GEMINI_API_KEY"):
-        todo = [i for i in items if "summary" not in i and allowed(i["link"])][:SUMMARIES_PER_RUN]
+        todo = [i for i in items if ("summary" not in i or needs_critique(i)) and allowed(i["link"])][:SUMMARIES_PER_RUN]
         for start in range(0, len(todo), 5):
             batch = todo[start:start + 5]
             for x in batch:
                 x["_text"] = article_text(x["link"], "")
             for x in summarize(batch, UNWANTED):
                 x.pop("title_bn")
-                x["summary"] = x.pop("summary_bn")
-                if x.pop("_drop"):
+                summary, drop = x.pop("summary_bn"), x.pop("_drop")
+                if "summary" in x:  # আগের খবর: শুধু সমালোচনা যোগ হয়েছে
+                    continue
+                x["summary"] = summary
+                if drop:
                     skipped.append(x["link"])
             for x in batch:
                 x.pop("_text", None)

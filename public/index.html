@@ -160,7 +160,7 @@
     <button id="pwa-dialog-confirm" class="pwa-dialog-confirm" type="button">ঠিক আছে</button>
   </div>
 </dialog>
-<footer>সংস্করণ ১.০৩৯</footer>
+<footer>সংস্করণ ১.০৪০</footer>
 
 <script>
 function timeAgo(iso){
@@ -231,7 +231,7 @@ const NAV = {
   'শিক্ষা খবর':['শিক্ষা','<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 3 9 3 12 0v-5"/>'],
   'দেশের খবর':['দেশ','<path d="M5 22V3"/><path d="M5 4h14l-3 4 3 4H5"/>'],
   'সম্পাদকীয়':['সম্পাদকীয়','<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>'],
-  'খবর চেনা':['খবর চেনা','<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>']
+  'ফাঁদ চিনুন':['ফাঁদ চিনুন','<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>']
 };
 function navLabel(c, text){
   if(!NAV[c]) return text;
@@ -395,7 +395,26 @@ function realBox(link){
     (v.omitted && v.omitted.length ? '<strong>পত্রিকা যা আনেনি</strong>' + list(v.omitted) : '') + '</details>';
 }
 
-// "খবর চেনা": স্থির লেখা। উদাহরণগুলো বানানো, কোনো পত্রিকার নয়
+// "ফাঁদ চিনুন": আসল উদাহরণ (মূল লেখা ও মূল সূত্র মিলিয়ে, মালিকের অনুমোদনে) আর স্থির পরিচয়
+const REAL_TRAPS = [{
+  title:'বক্তার অবস্থান উল্টে যাওয়া',
+  wrote:'প্রথম আলো (৩১ ডিসেম্বর ২০২৬) লিখেছে, জেফ্রি হিন্টন এআইকে পারমাণবিক অস্ত্রের সঙ্গে সরাসরি তুলনা করতে রাজি নন।',
+  found:'ABC News-এর সাক্ষাৎকারের লিখিত বয়ানে তিনি শক্তিশালী মডেলের “open weights”-কে পারমাণবিক বোমার উপাদানের সঙ্গে তুলনা করেছেন। অস্ত্র প্রতিযোগিতার কথায় পারমাণবিক যুদ্ধের তুলনাও টেনেছেন।',
+  ask:'“তিনি রাজি নন” কথাটির পাশে তাঁর নিজের কোনো উদ্ধৃতি আছে কি?',
+  other:'পত্রিকা সূত্র দিয়েছে ইন্ডিয়ান এক্সপ্রেস, তাই ভুলটি সেখান থেকে আসতে পারে; সেই লেখাটি আমরা পাইনি। ABC জানিয়েছে বয়ানটি তাড়াহুড়োয় তৈরি, ছোট ভুল থাকতে পারে। হিন্টন এআইয়ের ভালো দিকও বলেছেন, তবে তুলনায় অস্বীকৃতির কথা বয়ানে পাইনি।',
+  verdict:'মূলের সঙ্গে মেলে না। নিশ্চয়তা মাঝারি; পূর্ণ যাচাই নয়। ইচ্ছাকৃত কি না, তা আমরা বলছি না।',
+  checked:'২ জানুয়ারি ২০২৭',
+  links:[['প্রথম আলোর লেখা','https://www.prothomalo.com/technology/artificial-intelligence/kq0w1zveyk'],
+    ['ABC News-এর বয়ান (ইংরেজি)','https://abcnews.com/Politics/week-transcript-12-27-26-geoffrey-hinton-sen/story?id=139074509']]
+}];
+function realTraps(){
+  const row = (h, t) => '<p class="summary"><strong>' + h + ':</strong> ' + t + '</p>';
+  return '<h3 class="day-heading">আসল উদাহরণ</h3>' + REAL_TRAPS.map(x => '<article class="clip"><h2>' + x.title + '</h2>' +
+    row('কী লেখা হয়েছে', x.wrote) + row('মূল সূত্রে কী আছে', x.found) + row('নিজেকে জিজ্ঞেস করুন', x.ask) +
+    row('অন্য পক্ষে যা বলা যায়', x.other) + '<p class="verify"><strong>রায়:</strong> ' + x.verdict + ' (যাচাই: ' + x.checked + ')</p>' +
+    '<p class="src-line">' + x.links.map(([n, u]) => '<a href="' + u + '" target="_blank" rel="noopener">' + n + '</a>').join(' · ') + '</p></article>').join('');
+}
+// নিচের উদাহরণগুলো বানানো, কোনো পত্রিকার নয়
 const LITERACY = [
   ['আপনার মনোযোগই পণ্য','বেশিরভাগ অনলাইন খবর বিনা পয়সায় পড়া যায়, কারণ আয় আসে বিজ্ঞাপন থেকে। আপনার ক্লিক আর সময় বিজ্ঞাপনদাতার কাছে বিক্রি হয়।',''],
   ['ভয়ের হুক','ভয় বা রাগ জাগালে ক্লিক বাড়ে।','“এআই কি আপনার চাকরি খেয়ে ফেলছে?” সাদা কথা: একটি জরিপে কিছু কাজ বদলানোর আশঙ্কা জানানো হয়েছে।'],
@@ -403,11 +422,14 @@ const LITERACY = [
   ['ভয়, সমাধান, স্বস্তি','আগে ভয় দেখানো, পরে সমাধান, শেষে আশার কথা। পাঠক শেষ পর্যন্ত থাকে, আর মনে হয় অনেক কিছু জানা হলো।','“সর্বনাশ আসছে… তবে উপায় আছে… ভবিষ্যৎ উজ্জ্বল।”'],
   ['মতকে ঘটনার মতো লেখা','কারও আশঙ্কা বা অনুমান শিরোনামে নিশ্চিত ঘটনার মতো বসে।','“চাকরি থাকবে না” আর “একজন গবেষক মনে করেন চাকরি কমতে পারে” এক কথা নয়।'],
   ['বাদ দিয়ে ছবি বদলানো','যা লেখা হলো তা সত্য, কিন্তু জরুরি অংশ বাদ গেলে অর্থ বদলে যায়।','“ওষুধে ৫০% ঝুঁকি কমে”, অথচ ঝুঁকি কমেছে হাজারে ২ জন থেকে ১ জনে।'],
+  ['নামহীন সূত্র','“সূত্র বলছে” লিখলে পাঠক যাচাই করতে পারেন না কে বলছে, তাঁর জানার সুযোগ বা স্বার্থ কী।','“সূত্র জানায়, পরীক্ষা পেছাচ্ছে।” খুঁজুন: কোন দপ্তর, কোন বিজ্ঞপ্তি?'],
+  ['অভিযোগকে সত্য বানানো','কেউ অভিযোগ করেছেন, আর তা প্রমাণিত হয়েছে, এই দুটি আলাদা।','“দুর্নীতিবাজ কর্মকর্তা ধরা!” সাদা কথা: একজনের বিরুদ্ধে অভিযোগ উঠেছে, তদন্ত বাকি।'],
+  ['সংখ্যার খেলা','শতাংশ বা “দ্বিগুণ” শুনতে বড় লাগে, আসল সংখ্যা ছোট হতে পারে। জিজ্ঞেস করুন: কত থেকে কত?','“এলাকায় চুরি দ্বিগুণ!” ভেতরে: গত মাসে ২টি, এ মাসে ৪টি।'],
   ['পড়ার সময় জিজ্ঞেস করুন','আসলে কী ঘটেছে? কে বলছে? ঘটনা, নাকি আশঙ্কা? মূল সূত্র কোথায়? কী বাদ গেল?',''],
   ['সাবধান, সব খবর খারাপ নয়','সত্যিকারের বিপদের খবরও ভয়ের হতে পারে, আর ভালো সাংবাদিকতা দরকারি। সুর নয়, প্রমাণ দেখুন।','']
 ];
 function loadLiteracy(main){
-  main.innerHTML = LITERACY.map(([h, t, ex]) => '<article class="clip"><h2>' + h + '</h2><p class="summary">' + t + '</p>' +
+  main.innerHTML = realTraps() + '<h3 class="day-heading">ফাঁদের পরিচয়</h3>' + LITERACY.map(([h, t, ex]) => '<article class="clip"><h2>' + h + '</h2><p class="summary">' + t + '</p>' +
     (ex ? '<p class="verify"><strong>উদাহরণ (বানানো):</strong> ' + ex + '</p>' : '') + '</article>').join('') +
     '<p class="src-line">গবেষণা: <a href="https://www.nature.com/articles/s41562-023-01538-4" target="_blank" rel="noopener">Nature Human Behaviour, ২০২৩</a>। একটি মার্কিন সাইটের পরীক্ষায় শিরোনামে নেতিবাচক শব্দ ক্লিক বাড়িয়েছে।</p>';
 }
@@ -425,12 +447,12 @@ function loadNews(){
       const meta = document.getElementById('meta');
       const all = data.items || [];
       const catOf = i => i.category || 'প্রযুক্তি';
-      document.getElementById('chips').innerHTML = chips(['টেকনোলজি নিউজ','শিক্ষা খবর','দেশের খবর','সম্পাদকীয়','খবর চেনা'], category);
+      document.getElementById('chips').innerHTML = chips(['টেকনোলজি নিউজ','শিক্ষা খবর','দেশের খবর','সম্পাদকীয়','ফাঁদ চিনুন'], category);
       const on = document.querySelector('#chips .on'), strip = document.getElementById('chips');
       if(on) strip.scrollLeft = Math.max(0, on.offsetLeft - strip.offsetLeft + on.offsetWidth - strip.clientWidth);
       const tech = category === 'টেকনোলজি নিউজ';
       document.getElementById('subtabs').innerHTML = tech ? chips(['বাংলাদেশ','আন্তর্জাতিক','নিজে বানাও','সাপ্তাহিক'], region) : '';
-      if(category === 'খবর চেনা'){ meta.innerHTML = ''; loadLiteracy(main); return; }
+      if(category === 'ফাঁদ চিনুন'){ meta.innerHTML = ''; loadLiteracy(main); return; }
       if(category === 'শিক্ষা খবর'){ meta.innerHTML = ''; loadEducation(main); return; }
       if(tech && region === 'সাপ্তাহিক'){ meta.innerHTML = ''; loadWeekly(main); return; }
       if(category === 'সম্পাদকীয়'){ meta.innerHTML = ''; loadEditorial(main); return; }

@@ -127,7 +127,7 @@
     <button id="pwa-dialog-confirm" class="pwa-dialog-confirm" type="button">ঠিক আছে</button>
   </div>
 </dialog>
-<footer>সংস্করণ ১.০২৬</footer>
+<footer>সংস্করণ ১.০২৭</footer>
 
 <script>
 function timeAgo(iso){
@@ -435,6 +435,18 @@ function loadNews(){
     });
 }
 
+// নতুন সংস্করণ বের হলে খোলা অ্যাপ নিজে থেকে নতুন করে খুলবে
+function checkVersion(){
+  fetch('./index.html?_=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
+    const latest = new DOMParser().parseFromString(t, 'text/html').querySelector('footer');
+    const mine = document.querySelector('footer');
+    if(latest && mine && latest.textContent.trim() !== mine.textContent.trim()) location.reload();
+  }).catch(() => {});
+}
+checkVersion();
+setInterval(checkVersion, NEWS_REFRESH_INTERVAL_MS);
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') checkVersion(); });
+
 loadNews();
 setInterval(loadNews, NEWS_REFRESH_INTERVAL_MS);
 
@@ -453,7 +465,7 @@ document.addEventListener('visibilitychange', () => {
   // sw.js নিজেই সেটা নিশ্চিত করে।
   if('serviceWorker' in navigator){
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(err => {
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(err => {
         console.warn('Service worker রেজিস্ট্রেশন ব্যর্থ হয়েছে:', err);
       });
     });
